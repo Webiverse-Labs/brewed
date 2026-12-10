@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import UserNavbar from "./UserNavbar.jsx";
 import MobileTabBar from "./MobileTabBar.jsx";
-import Footer from "./Footer.jsx";
 import SearchOverlay from "../cafe/SearchOverlay.jsx";
 import SuggestCafeForm from "../cafe/SuggestCafeForm.jsx";
 import VerifyEmailBanner from "../user/VerifyEmailBanner.jsx";
@@ -42,13 +41,12 @@ function UserLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <UserNavbar hasUnread={hasUnread} />
-      <main className="flex-1 pb-8 md:pb-12">
+      <main className="flex-1 pb-28 md:pb-16">
         {user.emailVerified === false && <VerifyEmailBanner />}
         <div key={pathname}>
           <Outlet context={{ openSuggest, openSearch }} />
         </div>
       </main>
-      <Footer className="pb-20 md:pb-4" />
       <MobileTabBar hasUnread={hasUnread} />
 
       <SearchOverlay open={searchOpen} onClose={closeSearch} onSuggest={openSuggest} onShowMap={showOnMap} />

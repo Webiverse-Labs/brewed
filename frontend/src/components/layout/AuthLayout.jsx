@@ -3,6 +3,7 @@ import { Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
 import CoffeeBean from "../ui/CoffeeBean.jsx";
 import Logo from "../ui/Logo.jsx";
 import Footer from "./Footer.jsx";
+import { useAuth } from "../../hooks/useAuth.js";
 
 const bullets = ["Discover & rate cafés", "Log every visit", "Track your coffee history"];
 const ADMIN_CLICKS = 5;
@@ -13,6 +14,7 @@ function AuthLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const adminRoute = useMatch("/admin/*");
+  const { user, loading } = useAuth() ?? {};
   const clicks = useRef({ count: 0, last: 0 });
 
   // Hidden admin entry: 5 quick clicks on the logo open /admin/login. No cursor, hover or focus cue on purpose.
@@ -61,7 +63,7 @@ function AuthLayout() {
           </div>
         </div>
       </div>
-      {!adminRoute && <Footer />}
+      {!adminRoute && !loading && !user && <Footer />}
     </div>
   );
 }

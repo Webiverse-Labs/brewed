@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Logo from "../../components/ui/Logo.jsx";
+import { useAuth } from "../../hooks/useAuth.js";
 
 const policies = {
   privacy: {
@@ -83,6 +84,7 @@ const policies = {
 
 function PolicyPage({ type }) {
   const policy = policies[type];
+  const { user, loading } = useAuth() ?? {};
 
   return (
     <div className="mx-auto min-h-screen max-w-3xl px-5 py-8 md:px-8 md:py-12">
@@ -120,13 +122,15 @@ function PolicyPage({ type }) {
           </section>
         </div>
       </main>
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 pt-4 text-[13px] text-secondary">
-        <p>© 2026 Webiverse Labs. All rights reserved.</p>
-        <div className="flex gap-4">
-          <Link to="/signup" className="font-medium text-accent hover:underline">Sign Up</Link>
-          <Link to="/login" className="text-secondary hover:underline">Log In</Link>
-        </div>
-      </footer>
+      {!loading && !user && (
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 pt-4 text-[13px] text-secondary">
+          <p>© 2026 Webiverse Labs. All rights reserved.</p>
+          <div className="flex gap-4">
+            <Link to="/signup" className="font-medium text-accent hover:underline">Sign Up</Link>
+            <Link to="/login" className="text-secondary hover:underline">Log In</Link>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

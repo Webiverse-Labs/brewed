@@ -1296,19 +1296,30 @@ test("new Google account from login requires a checkbox and confirmation before 
 });
 
 
-test("user footer keeps copyright and policy links without the mail button", async () => {
+test("signed-in user pages, auth utility pages, and policy pages render no footer", async () => {
   respond = () => ({ cafes: [cafe] });
-  await mount(HomeScreens);
-  const footer = container.querySelector("footer");
-  assert.ok(footer);
-  assert.match(footer.textContent, /© 2026 Webiverse Labs\. All rights reserved\./);
-  assert.ok(footer.querySelector('a[href="/privacy"]'));
-  assert.ok(footer.querySelector('a[href="/terms"]'));
-  assert.equal(footer.querySelector("button"), null);
-  assert.equal(footer.querySelector("svg"), null);
+  function SignedInScreens() {
+    return h(Routes, null,
+      h(Route, { element: h(UserLayout) },
+        h(Route, { path: "/", element: h(HomePage) }),
+        h(Route, { path: "/explore", element: h(ExplorePage) }),
+      ),
+      h(Route, { element: h(AuthLayout) },
+        h(Route, { path: "/verify-email", element: h(VerifyEmailPage) }),
+      ),
+      h(Route, { path: "/privacy", element: h(PolicyPage, { type: "privacy" }) }),
+      h(Route, { path: "/terms", element: h(PolicyPage, { type: "terms" }) }),
+    );
+  }
+  await mount(SignedInScreens);
+  assert.equal(container.querySelector("footer"), null);
+  for (const path of ["/explore", "/verify-email", "/privacy", "/terms"]) {
+    await act(async () => navigate(path));
+    assert.equal(container.querySelector("footer"), null);
+  }
 });
 
-test("admin pages and Admin Access have no footer while user auth and policy pages keep it", async () => {
+test("admin pages and Admin Access have no footer while signed-out auth and policy pages keep it", async () => {
   function Screens() {
     return h(Routes, null,
       h(Route, { path: "/admin", element: h(AdminLayout) },
@@ -1330,16 +1341,24 @@ test("admin pages and Admin Access have no footer while user auth and policy pag
   await click(container.querySelector('nav[aria-label="Admin"] a[href="/admin/settings"]'));
   assert.match(container.querySelector("main").textContent, /Admin settings/);
   assert.equal(container.querySelector("footer"), null);
-  await act(async () => navigate("/admin/login"));
+  await act(async () => root.unmount());
+  container.remove();
+  root = null;
+
+  await mount(Screens, { path: "/admin/login", auth: { user: null } });
   assert.match(container.textContent, /Admin Access/);
   assert.equal(container.querySelector("footer"), null);
   for (const path of ["/login", "/signup", "/privacy", "/terms"]) {
     await act(async () => navigate(path));
     const footer = container.querySelector("footer");
     assert.ok(footer);
+    assert.match(footer.textContent, /© 2026 Webiverse Labs\. All rights reserved\./);
     assert.equal(footer.querySelector("button"), null);
     assert.equal(footer.querySelector("svg"), null);
-    if (path === "/privacy" || path === "/terms") {
+    if (path === "/login" || path === "/signup") {
+      assert.ok(footer.querySelector('a[href="/privacy"]'));
+      assert.ok(footer.querySelector('a[href="/terms"]'));
+    } else {
       assert.ok(container.querySelector('main a[href="mailto:webiverselabs@gmail.com"]'));
     }
   }
