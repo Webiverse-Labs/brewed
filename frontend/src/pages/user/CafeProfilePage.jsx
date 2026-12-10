@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, Clock, MapPin } from "lucide-react";
+import { ChevronLeft, Clock, MapPin, Plus } from "lucide-react";
 import BeanRating from "../../components/ui/BeanRating.jsx";
 import BookmarkBtn from "../../components/ui/BookmarkBtn.jsx";
 import Button from "../../components/ui/Button.jsx";
@@ -51,15 +51,27 @@ function CafeProfilePage() {
           <ChevronLeft size={20} />
         </button>
 
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-5 pb-8 md:px-10">
-          <div className="min-w-0 text-white">
+        <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 px-5 pb-8 md:px-10">
+          <div className="min-w-[220px] flex-1 text-white">
             <h1 className="font-display text-[32px] leading-tight font-medium md:text-[40px]">{cafe.name}</h1>
             <p className="mt-1 flex items-center gap-1.5 text-[15px] text-white/85">
               <MapPin size={15} /> {cafe.area}
             </p>
             <BeanRating value={cafe.rating} size={16} className="mt-3" />
           </div>
-          <BookmarkBtn cafeId={cafe.id} onDark size="lg" />
+          <div className="ml-auto flex shrink-0 items-center gap-2.5">
+            <Button
+              to="/log"
+              state={{ cafe }}
+              variant="outline"
+              shape="pill"
+              size="sm"
+              className="h-10 border-0 px-4 shadow-soft"
+            >
+              <Plus size={16} /> Log Visit
+            </Button>
+            <BookmarkBtn cafeId={cafe.id} onDark size="lg" />
+          </div>
         </div>
       </section>
 

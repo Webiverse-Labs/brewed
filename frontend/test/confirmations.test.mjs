@@ -22,7 +22,7 @@ let vite, root, container, ConfirmationProvider, useConfirmation, AuthContext, A
 let AuthPage, AdminLoginPage, ResetPasswordPage, AdminUsersPage, AdminCafesPage, AdminSuggestionsPage, UserSettingsPage, SecuritySettings, AdminSettingsPage;
 let HomePage, UserLayout, ExplorePage, AdminLayout, AuthLayout, PolicyPage;
 let EmailSettings, ChangeEmailPage, VerifyEmailPage;
-let PopularCafeCarousel, CafeSectionPage;
+let PopularCafeCarousel, CafeSectionPage, CafeProfilePage, LogVisitPage;
 let ProfilePage, ReviewCard, NotificationItem;
 let AdminArchivePage;
 let ask, navigate;
@@ -66,6 +66,8 @@ before(async () => {
   ({ default: VerifyEmailPage } = await load("pages/auth/VerifyEmailPage.jsx"));
   ({ default: PopularCafeCarousel } = await load("components/cafe/PopularCafeCarousel.jsx"));
   ({ default: CafeSectionPage } = await load("pages/user/CafeSectionPage.jsx"));
+  ({ default: CafeProfilePage } = await load("pages/user/CafeProfilePage.jsx"));
+  ({ default: LogVisitPage } = await load("pages/user/LogVisitPage.jsx"));
   ({ default: ProfilePage } = await load("pages/user/ProfilePage.jsx"));
   ({ default: ReviewCard } = await load("components/cafe/ReviewCard.jsx"));
   ({ default: NotificationItem } = await load("components/user/NotificationItem.jsx"));
@@ -1362,4 +1364,33 @@ test("admin pages and Admin Access have no footer while signed-out auth and poli
       assert.ok(container.querySelector('main a[href="mailto:webiverselabs@gmail.com"]'));
     }
   }
+});
+
+test("cafe profile renders a Log Visit button in the hero that preselects the cafe", async () => {
+  const detailCafe = { ...cafe, ratingCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
+  respond = (config) => {
+    if (config.url === `/cafes/${cafe.id}`) return { cafe: detailCafe };
+    if (config.url === `/cafes/${cafe.id}/logs`) return { logs: [] };
+    if (config.url.startsWith("/cafes")) return { cafes: [detailCafe] };
+    return {};
+  };
+  function CafeScreens() {
+    return h(Routes, null,
+      h(Route, { element: h(UserLayout) },
+        h(Route, { path: "/cafes/:id", element: h(CafeProfilePage) }),
+        h(Route, { path: "/log", element: h(LogVisitPage) }),
+      ),
+    );
+  }
+  await mount(CafeScreens, { path: `/cafes/${cafe.id}` });
+  const heading = container.querySelector("h1");
+  assert.equal(heading.textContent, cafe.name);
+  const hero = heading.closest("section");
+  const logVisitLink = [...hero.querySelectorAll("a")].find((element) => element.textContent.trim() === "Log Visit");
+  assert.ok(logVisitLink);
+  assert.equal(logVisitLink.getAttribute("href"), "/log");
+  assert.ok(hero.querySelector('button[aria-label="Save to favorites"]'));
+  await click(logVisitLink);
+  assert.equal(container.querySelector("h1").textContent, "Log a Visit");
+  assert.match(container.textContent, new RegExp(cafe.name));
 });
