@@ -53,7 +53,7 @@ function SecuritySettings({ onDeleteAccount }) {
   };
 
   const handleLogout = async () => {
-    if (await logout()) navigate("/login");
+    if (await logout()) navigate("/?auth=login#auth");
   };
 
   return (

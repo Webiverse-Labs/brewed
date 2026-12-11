@@ -45,7 +45,7 @@ before(async () => {
   ({ AuthContext } = await load("context/authContext.js"));
   ({ default: AuthProvider } = await load("context/AuthProvider.jsx"));
   ({ default: api } = await load("lib/api.js"));
-  ({ default: AuthPage } = await load("pages/auth/AuthPage.jsx"));
+  ({ default: AuthPage } = await load("components/auth/AuthFormCard.jsx"));
   ({ default: AdminLoginPage } = await load("pages/admin/AdminLoginPage.jsx"));
   ({ default: ResetPasswordPage } = await load("pages/auth/ResetPasswordPage.jsx"));
   ({ default: AdminUsersPage } = await load("pages/admin/AdminUsersPage.jsx"));
@@ -789,7 +789,7 @@ test("confirmed admin email changes return to Admin Access using the server's ac
   await mount(ChangeEmailPage, { path: "/change-email#token=test-admin-token", auth: { setUser: () => {} } });
   await click(button("Confirm Email"));
   assert.ok(container.querySelector('a[href="/admin/login"]'));
-  assert.equal(container.querySelector('a[href="/login"]'), null);
+  assert.equal(container.querySelector('a[href="/?auth=login#auth"]'), null);
 });
 
 for (const signedIn of [false, true]) {
@@ -880,7 +880,7 @@ test("email confirmation requires an explicit click, clears the session on succe
   assert.deepEqual(mutations(), [{ method: "post", url: "/auth/confirm-email-change", data: { token: "test-only-email-token" } }]);
   assert.deepEqual(updates, [null]);
   assert.match(container.textContent, /Email updated/);
-  assert.equal(container.querySelector('a[href="/login"]').textContent, "Log In");
+  assert.equal(container.querySelector('a[href="/?auth=login#auth"]').textContent, "Log In");
 });
 
 test("expired email-change links display the error without clearing a working session", async () => {

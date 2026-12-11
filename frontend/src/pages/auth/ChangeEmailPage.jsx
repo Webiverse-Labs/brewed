@@ -30,7 +30,7 @@ function ChangeEmailPage() {
       <h2 className="mt-1 mb-2 font-display text-2xl font-medium">{result.status === "success" ? "Email updated" : "Confirm email change"}</h2>
       <p role={result.status === "error" ? "alert" : "status"} className="mb-6 text-[15px] text-secondary">{result.message}</p>
       {token && result.status !== "success" && <Button block disabled={result.status === "saving"} onClick={confirm}>{result.status === "saving" ? "Updating…" : "Confirm Email"}</Button>}
-      <Button block to={adminLogin ? "/admin/login" : "/login"} variant={result.status === "success" ? "primary" : "ghost"} className="mt-3">{adminLogin ? "Admin Access" : "Log In"}</Button>
+      <Button block to={adminLogin ? "/admin/login" : "/?auth=login#auth"} variant={result.status === "success" ? "primary" : "ghost"} className="mt-3">{adminLogin ? "Admin Access" : "Log In"}</Button>
     </>
   );
 }

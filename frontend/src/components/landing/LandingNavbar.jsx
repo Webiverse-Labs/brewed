@@ -6,7 +6,7 @@ import Button from "../ui/Button.jsx";
 import { NAV_LINKS } from "./landingData.js";
 import { cn } from "../../lib/cn.js";
 
-function LandingNavbar({ activeNav, onSelectNav, user }) {
+function LandingNavbar({ activeNav, onSelectNav, onOpenAuth, user }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
   const [pillBouncing, setPillBouncing] = useState(false);
@@ -56,6 +56,11 @@ function LandingNavbar({ activeNav, onSelectNav, user }) {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
       window.history?.replaceState?.(null, "", item.href);
     }
+  };
+
+  const handleAuthAction = (mode) => {
+    setMobileOpen(false);
+    onOpenAuth?.(mode);
   };
 
   return (
@@ -115,13 +120,20 @@ function LandingNavbar({ activeNav, onSelectNav, user }) {
             </Button>
           ) : (
             <>
-              <Link
-                to="/login"
-                className="flex h-8 items-center rounded-full px-3 text-sm font-medium text-base-content transition-[color,background-color,transform] duration-200 hover:bg-base-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none"
+              <button
+                type="button"
+                onClick={() => handleAuthAction("login")}
+                className="flex h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-base-content transition-[color,background-color,transform] duration-200 hover:bg-base-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none"
               >
                 Log In
-              </Link>
-              <Button to="/signup" size="sm" shape="pill" className="px-4 transition-transform active:scale-95">
+              </button>
+              <Button
+                type="button"
+                onClick={() => handleAuthAction("signup")}
+                size="sm"
+                shape="pill"
+                className="px-4 transition-transform active:scale-95"
+              >
                 Start your diary
               </Button>
             </>
@@ -164,10 +176,10 @@ function LandingNavbar({ activeNav, onSelectNav, user }) {
               </Button>
             ) : (
               <>
-                <Button to="/login" variant="outline" shape="pill" block>
+                <Button type="button" onClick={() => handleAuthAction("login")} variant="outline" shape="pill" block>
                   Log In
                 </Button>
-                <Button to="/signup" shape="pill" block>
+                <Button type="button" onClick={() => handleAuthAction("signup")} shape="pill" block>
                   Start your diary
                 </Button>
               </>

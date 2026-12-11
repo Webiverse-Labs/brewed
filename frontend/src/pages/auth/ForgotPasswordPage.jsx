@@ -47,7 +47,7 @@ function ForgotPasswordPage() {
           </form>
         </>
       )}
-      <Link to="/login" className="mt-4 block text-center text-sm text-secondary hover:text-base-content">
+      <Link to="/?auth=login#auth" className="mt-4 block text-center text-sm text-secondary hover:text-base-content">
         ← Back to Log In
       </Link>
     </>

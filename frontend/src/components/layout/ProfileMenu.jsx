@@ -32,7 +32,7 @@ function ProfileMenu({ active, mobile = false }) {
   const handleLogout = async () => {
     closeMenu();
     trigger.current?.focus();
-    if (await logout()) navigate("/login");
+    if (await logout()) navigate("/?auth=login#auth");
   };
 
   return (

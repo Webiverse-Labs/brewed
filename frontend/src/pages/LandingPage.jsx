@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import LandingNavbar from "../components/landing/LandingNavbar.jsx";
 import HeroSection from "../components/landing/HeroSection.jsx";
+import AuthSection from "../components/landing/AuthSection.jsx";
 import CuratedSection from "../components/landing/CuratedSection.jsx";
 import StepsSection from "../components/landing/StepsSection.jsx";
 import Button from "../components/ui/Button.jsx";
@@ -13,13 +14,30 @@ import api from "../lib/api.js";
 
 function LandingPage() {
   const { user } = useAuth() ?? {};
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const authParam = searchParams.get("auth");
+
   const [activeNav, setActiveNav] = useState("discover");
+  const authMode =
+    authParam === "login" || authParam === "signup"
+      ? authParam
+      : location.state?.from
+        ? "login"
+        : "signup";
   const [searchInput, setSearchInput] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
   const [liveCafes, setLiveCafes] = useState(null);
   const [savedIds, setSavedIds] = useState(
     () => new Set(FALLBACK_CURATED_CAFES.filter((cafe) => cafe.defaultSaved).map((cafe) => cafe.id)),
   );
+
+  // Smoothly scroll to the embedded auth section whenever the visitor arrives targeting #auth or with ?auth=...
+  useEffect(() => {
+    if (location.hash === "#auth" || authParam === "login" || authParam === "signup") {
+      document.getElementById("auth")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [location.hash, authParam]);
 
   // Pull live public cafés when the API is available; fall back seamlessly to curated previews.
   useEffect(() => {
@@ -37,8 +55,25 @@ function LandingPage() {
     };
   }, []);
 
-  const primaryCtaTo = user ? (user.role === "admin" ? "/admin" : "/home") : "/signup";
-  const primaryCtaLabel = user ? (user.role === "admin" ? "Open Admin Panel" : "Go to Home") : "Create free account";
+  const handleAuthModeChange = useCallback(
+    (nextMode) => {
+      const next = new URLSearchParams(searchParams);
+      next.set("auth", nextMode);
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const openAuthSection = useCallback(
+    (mode) => {
+      handleAuthModeChange(mode);
+      document.getElementById("auth")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    },
+    [handleAuthModeChange],
+  );
+
+  const appPath = user?.role === "admin" ? "/admin" : "/home";
+  const appLabel = user?.role === "admin" ? "Open Admin Panel" : "Go to Home";
   const displayedCafes = liveCafes ?? FALLBACK_CURATED_CAFES;
 
   const toggleSave = (id) => {
@@ -63,7 +98,7 @@ function LandingPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-base-100 text-base-content">
-      <LandingNavbar activeNav={activeNav} onSelectNav={setActiveNav} user={user} />
+      <LandingNavbar activeNav={activeNav} onSelectNav={setActiveNav} onOpenAuth={openAuthSection} user={user} />
 
       <main className="flex flex-1 flex-col items-center pb-16 md:pb-20">
         <HeroSection
@@ -73,6 +108,8 @@ function LandingPage() {
           savedIds={savedIds}
           onToggleSave={toggleSave}
         />
+
+        <AuthSection authMode={authMode} onAuthModeChange={handleAuthModeChange} user={user} />
 
         <CuratedSection
           cafes={displayedCafes}
@@ -97,9 +134,15 @@ function LandingPage() {
               place.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Button to={primaryCtaTo} shape="pill" className="px-6">
-                {primaryCtaLabel}
-              </Button>
+              {user ? (
+                <Button to={appPath} shape="pill" className="px-6">
+                  {appLabel}
+                </Button>
+              ) : (
+                <Button type="button" onClick={() => openAuthSection("signup")} shape="pill" className="px-6">
+                  Create free account
+                </Button>
+              )}
               <Button to="/explore" variant="outline" shape="pill" className="px-6">
                 Open Explore map
               </Button>

@@ -50,7 +50,7 @@ function VerifyEmailPage() {
                       : "Log in to ask for a new one."
                 }`}
           </p>
-          <Button to={user?.role === "admin" ? "/admin/settings" : result.adminLoginRequired ? "/admin/login" : user ? "/home" : "/login"} block>
+          <Button to={user?.role === "admin" ? "/admin/settings" : result.adminLoginRequired ? "/admin/login" : user ? "/home" : "/?auth=login#auth"} block>
             {user?.role === "admin" ? "Return to Admin Settings" : result.adminLoginRequired ? "Admin Access" : user ? "Continue to Brewed" : "Log In"}
           </Button>
         </>

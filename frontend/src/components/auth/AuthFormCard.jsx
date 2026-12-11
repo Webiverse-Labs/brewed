@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import SegmentedControl from "../../components/ui/SegmentedControl.jsx";
-import Field from "../../components/ui/Field.jsx";
-import TextInput from "../../components/ui/TextInput.jsx";
-import PasswordInput from "../../components/ui/PasswordInput.jsx";
-import Button from "../../components/ui/Button.jsx";
-import GoogleButton from "../../components/auth/GoogleButton.jsx";
-import PolicyAgreement, { PolicyAgreementText } from "../../components/auth/PolicyAgreement.jsx";
+import SegmentedControl from "../ui/SegmentedControl.jsx";
+import Field from "../ui/Field.jsx";
+import TextInput from "../ui/TextInput.jsx";
+import PasswordInput from "../ui/PasswordInput.jsx";
+import Button from "../ui/Button.jsx";
+import GoogleButton from "./GoogleButton.jsx";
+import PolicyAgreement, { PolicyAgreementText } from "./PolicyAgreement.jsx";
 import { errorMessage } from "../../lib/api.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useConfirmation } from "../../hooks/useConfirmation.js";
@@ -17,29 +17,52 @@ const modes = [
   { value: "login", label: "Log In" },
 ];
 
-// Serves both /signup and /login; the mode comes from the path.
-function AuthPage() {
-  const { pathname, state } = useLocation();
+// Reusable Sign Up / Log In card embedded on the Landing Page (and usable standalone in tests).
+function AuthFormCard({ mode: controlledMode, onModeChange }) {
+  const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const { login, signup, loginWithGoogle } = useAuth();
   const confirm = useConfirmation();
   const [submitting, setSubmitting] = useState(false);
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
-  const agreementRef = useRef(null);
-  const isSignup = pathname === "/signup";
-
-  const acceptPolicies = () => confirm({
-    title: "Accept Brewed's policies?",
-    description: <>
-      Review the links below before continuing. Selecting Accept confirms your agreement.
-      <p className="mt-4"><PolicyAgreementText /></p>
-    </>,
-    confirmLabel: "Accept",
-    onConfirm: () => {
-      setAcceptedPolicies(true);
-      toast.dismiss("signup-policies");
-    },
+  const [internalMode, setInternalMode] = useState(() => {
+    if (pathname === "/signup") return "signup";
+    if (pathname === "/login") return "login";
+    const param = new URLSearchParams(search).get("auth");
+    return param === "login" ? "login" : "signup";
   });
+  const agreementRef = useRef(null);
+
+  const activeMode = controlledMode ?? internalMode;
+  const isSignup = activeMode === "signup";
+  const postAuthTarget = state?.from ? `${state.from.pathname}${state.from.search ?? ""}` : "/home";
+
+  const handleModeChange = (nextMode) => {
+    setAcceptedPolicies(false);
+    if (onModeChange) {
+      onModeChange(nextMode);
+    } else {
+      setInternalMode(nextMode);
+    }
+  };
+
+  const acceptPolicies = () =>
+    confirm({
+      title: "Accept Brewed's policies?",
+      description: (
+        <>
+          Review the links below before continuing. Selecting Accept confirms your agreement.
+          <p className="mt-4">
+            <PolicyAgreementText />
+          </p>
+        </>
+      ),
+      confirmLabel: "Accept",
+      onConfirm: () => {
+        setAcceptedPolicies(true);
+        toast.dismiss("signup-policies");
+      },
+    });
 
   const changeAgreement = (checked) => {
     if (checked) return acceptPolicies();
@@ -51,8 +74,16 @@ function AuthPage() {
     const form = e.currentTarget;
     const { name, email, password, confirmPassword } = Object.fromEntries(new FormData(form));
     const requiredFields = isSignup
-      ? [["name", name], ["email", email], ["password", password], ["confirmPassword", confirmPassword]]
-      : [["email", email], ["password", password]];
+      ? [
+          ["name", name],
+          ["email", email],
+          ["password", password],
+          ["confirmPassword", confirmPassword],
+        ]
+      : [
+          ["email", email],
+          ["password", password],
+        ];
     const missingField = requiredFields.find(([, value]) => !String(value ?? "").trim());
     const reminderId = isSignup ? "signup-required-fields" : "login-required-fields";
     if (missingField) {
@@ -85,8 +116,7 @@ function AuthPage() {
     try {
       const user = isSignup ? await signup({ name, email, password, acceptedPolicies }) : await login(email, password);
       toast.success(isSignup ? "Welcome to Brewed!" : `Welcome back, ${user.name.split(" ")[0]}!`);
-      //back to the page that sent them to log in, if any
-      navigate(state?.from?.pathname ?? "/home", { replace: true });
+      navigate(postAuthTarget, { replace: true });
     } catch (err) {
       toast.error(errorMessage(err));
       setSubmitting(false);
@@ -96,7 +126,7 @@ function AuthPage() {
   const completeGoogle = async (credential, policyAccepted) => {
     const { user, isNew } = await loginWithGoogle(credential, { acceptedPolicies: policyAccepted });
     toast.success(isNew ? "Welcome to Brewed!" : `Welcome back, ${user.name.split(" ")[0]}!`);
-    navigate(state?.from?.pathname ?? "/home", { replace: true });
+    navigate(postAuthTarget, { replace: true });
   };
 
   const handleGoogle = async (credential) => {
@@ -107,10 +137,10 @@ function AuthPage() {
       await completeGoogle(credential, isSignup);
     } catch (err) {
       if (err.response?.data?.code === "POLICY_ACCEPTANCE_REQUIRED") {
-        // Google also allows new accounts from /login. Ask before creating one there.
         await confirm({
           title: "Create your Brewed account?",
-          description: "This Google account is new to Brewed. Review and accept the policies before creating an account.",
+          description:
+            "This Google account is new to Brewed. Review and accept the policies before creating an account.",
           checkboxLabel: <PolicyAgreementText />,
           confirmLabel: "Accept and Create Account",
           pendingLabel: "Creating account…",
@@ -125,18 +155,15 @@ function AuthPage() {
   };
 
   return (
-    <>
+    <div>
       <SegmentedControl
         label="Sign up or log in"
         options={modes}
         value={isSignup ? "signup" : "login"}
-        onChange={(mode) => {
-          setAcceptedPolicies(false);
-          navigate(`/${mode}`, { replace: true, state });
-        }}
+        onChange={handleModeChange}
         className="mb-6"
       />
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <form key={activeMode} onSubmit={handleSubmit} noValidate className="page-enter flex flex-col gap-4">
         {isSignup && (
           <Field label="Display Name">
             <TextInput name="name" required placeholder="Choose a display name" autoComplete="nickname" />
@@ -191,7 +218,6 @@ function AuthPage() {
           </p>
         )}
       </form>
-      {/* renders nothing unless VITE_GOOGLE_CLIENT_ID is set, so the divider lives in the same wrapper */}
       {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
         <div className="mt-5 flex flex-col gap-4">
           <p className="flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-base-300 after:h-px after:flex-1 after:bg-base-300">
@@ -200,8 +226,8 @@ function AuthPage() {
           <GoogleButton text={isSignup ? "signup_with" : "signin_with"} onCredential={handleGoogle} />
         </div>
       )}
-    </>
+    </div>
   );
 }
 
-export default AuthPage;
+export default AuthFormCard;

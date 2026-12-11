@@ -9,7 +9,7 @@ function RequireAuth({ admin = false, children }) {
   const location = useLocation();
 
   if (loading) return <Loader fullScreen />;
-  if (!user) return <Navigate to={admin ? "/admin/login" : "/login"} replace state={{ from: location }} />;
+  if (!user) return <Navigate to={admin ? "/admin/login" : "/?auth=login#auth"} replace state={{ from: location }} />;
   if (admin && user.role !== "admin") return <Navigate to="/home" replace />;
   if (!admin && user.role === "admin") return <Navigate to="/admin" replace />;
   return children;

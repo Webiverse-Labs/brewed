@@ -126,8 +126,8 @@ function PolicyPage({ type }) {
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 pt-4 text-[13px] text-secondary">
           <p>© 2026 Webiverse Labs. All rights reserved.</p>
           <div className="flex gap-4">
-            <Link to="/signup" className="font-medium text-accent hover:underline">Sign Up</Link>
-            <Link to="/login" className="text-secondary hover:underline">Log In</Link>
+            <Link to="/?auth=signup#auth" className="font-medium text-accent hover:underline">Sign Up</Link>
+            <Link to="/?auth=login#auth" className="text-secondary hover:underline">Log In</Link>
           </div>
         </footer>
       )}

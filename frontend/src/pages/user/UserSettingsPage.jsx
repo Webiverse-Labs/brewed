@@ -37,7 +37,7 @@ function UserSettingsPage() {
       await api.delete("/users/me");
       //clear the user and leave in the same update, so the guards don't bounce us to /login first
       setUser(null);
-      navigate("/signup", { replace: true });
+      navigate("/?auth=signup#auth", { replace: true });
       toast("Your account has been deleted.");
     },
   });

@@ -5,8 +5,8 @@ import UserLayout from "./components/layout/UserLayout.jsx";
 import AdminLayout from "./components/layout/AdminLayout.jsx";
 import GuestOnly from "./components/layout/GuestOnly.jsx";
 import RequireAuth from "./components/layout/RequireAuth.jsx";
+import AuthRedirect from "./components/auth/AuthRedirect.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
-import AuthPage from "./pages/auth/AuthPage.jsx";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage.jsx";
 import VerifyEmailPage from "./pages/auth/VerifyEmailPage.jsx";
@@ -34,14 +34,16 @@ const devRoutes = import.meta.env.DEV
   ? [{ path: "/dev/ui", lazy: async () => ({ Component: (await import("./pages/dev/UiKitPage.jsx")).default }) }]
   : [];
 
-// Route table mirrors docs/ui/screens.md. The app requires an account: RequireAuth sends
-// logged-out visitors to /login (or /admin/login), GuestOnly keeps logged-in users off the auth pages.
+// Route table mirrors docs/ui/screens.md. Public landing at "/" embeds Sign Up / Log In below the hero;
+// RequireAuth sends logged-out visitors there (or to /admin/login for admin routes).
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
       { path: "/", element: <LandingPage /> },
       { path: "/landing", element: <Navigate to="/" replace /> },
+      { path: "/signup", element: <AuthRedirect mode="signup" /> },
+      { path: "/login", element: <AuthRedirect mode="login" /> },
       { path: "/privacy", element: <PolicyPage type="privacy" /> },
       { path: "/terms", element: <PolicyPage type="terms" /> },
       {
@@ -51,8 +53,6 @@ export const router = createBrowserRouter([
           </GuestOnly>
         ),
         children: [
-          { path: "/signup", element: <AuthPage /> },
-          { path: "/login", element: <AuthPage /> },
           { path: "/admin/login", element: <AdminLoginPage /> },
         ],
       },
