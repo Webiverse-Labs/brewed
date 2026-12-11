@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import iconSearchHero from "../../assets/landing/icon-search-hero.svg";
-import iconPinHero from "../../assets/landing/icon-pin-hero.svg";
-import iconBookmarkFilled from "../../assets/landing/icon-bookmark-filled.svg";
-import iconBookmarkOutline from "../../assets/landing/icon-bookmark-outline.svg";
-import iconRating from "../../assets/landing/icon-rating.svg";
-import { HERO_VISIT_LOGS } from "./landingData.js";
+import { ArrowUpRight, Bookmark, MapPin, Search } from "lucide-react";
+import Avatar from "../ui/Avatar.jsx";
+import BeanRating from "../ui/BeanRating.jsx";
+import Button from "../ui/Button.jsx";
+import CoffeeBean from "../ui/CoffeeBean.jsx";
+import SectionLabel from "../ui/SectionLabel.jsx";
+import { HERO_BULLETS, HERO_VISIT_LOGS } from "./landingData.js";
 import { cn } from "../../lib/cn.js";
 
 function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedIds, onToggleSave }) {
-  // Index 0 = Solstice Coffee in front, index 1 = back left, index 2 = back right
   const [frontIndex, setFrontIndex] = useState(0);
 
   const frontLog = HERO_VISIT_LOGS[frontIndex];
@@ -22,86 +22,73 @@ function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedId
   return (
     <section
       id="discover"
-      className="mx-auto grid w-full max-w-[1280px] scroll-mt-24 grid-cols-1 items-center gap-8 px-5 pt-10 pb-16 sm:px-8 lg:grid-cols-12 lg:pt-[48px] lg:pb-[64px]"
+      className="page-enter mx-auto grid w-full max-w-[1160px] scroll-mt-24 grid-cols-1 items-center gap-10 px-5 pt-10 pb-16 md:px-10 lg:grid-cols-12 lg:gap-12 lg:pt-14 lg:pb-20"
     >
-      {/* Left Copy + Inline Café Search */}
-      <div className="flex flex-col items-start gap-[24px] lg:col-span-6">
-        <div className="flex w-full items-center gap-[8px]">
-          <span className="h-px w-[24px] shrink-0 bg-landing-divider" aria-hidden="true" />
-          <p className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.6px] uppercase text-landing-amber">
-            YOUR PERSONAL CAFÉ DIARY
-          </p>
-        </div>
+      {/* Left Copy + Search (aligned with AuthLayout & HomePage) */}
+      <div className="flex flex-col items-start gap-6 lg:col-span-6">
+        <SectionLabel as="p">Your personal café diary</SectionLabel>
 
-        <h1 className="w-full font-landing-display text-[42px] leading-[1.1] font-bold tracking-[-1px] text-primary sm:text-[56px] sm:leading-[62px]">
-          Every cup{" "}
-          <em className="font-bold italic text-landing-amber">deserves</em>
+        <h1 className="font-display text-[42px] leading-[1.08] font-medium tracking-tight text-primary sm:text-[56px]">
+          Every cup <em className="italic text-accent">deserves</em>
           <br />
           to be remembered.
         </h1>
 
-        <p className="max-w-[592px] font-landing-sans text-[16px] leading-[26px] font-normal text-landing-body sm:text-[18px] sm:leading-[28px]">
-          Discover independent cafés on an interactive neighborhood map, log every pour and pastry, and build a lasting
-          archive of the places you love.
+        <p className="max-w-lg text-[17px] leading-relaxed text-secondary">
+          Brewed is your personal café diary. Discover extraordinary cafés on an interactive map, log every visit, and
+          track a lifetime of coffee memories.
         </p>
 
         <form
           onSubmit={onSearchSubmit}
           role="search"
           aria-label="Inline café search"
-          className="flex w-full max-w-[512px] items-center gap-[8px] rounded-full border border-landing-border bg-surface py-[7px] pr-[7px] pl-[17px]"
+          className="flex h-14 w-full max-w-[496px] items-center gap-2 rounded-2xl border border-base-300 bg-surface py-1.5 pr-2 pl-4 shadow-soft transition-colors focus-within:border-accent/60"
         >
-          <img src={iconSearchHero} alt="" width={18} height={18} className="block shrink-0" />
+          <Search size={18} className="shrink-0 text-secondary" aria-hidden="true" />
           <input
             type="search"
             value={searchInput}
             onChange={(e) => onSearchInputChange(e.target.value)}
-            placeholder="Search cafés by name, area, or type..."
+            placeholder="Search cafés by name, area, or type…"
             aria-label="Search cafés by name, area, or type"
-            className="min-w-0 flex-1 bg-transparent px-[12px] py-[7px] font-landing-sans text-[14px] text-landing-ink placeholder:text-landing-body focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent px-1 text-[15px] text-base-content placeholder:text-muted focus:outline-none"
           />
-          <button
-            type="submit"
-            className="shrink-0 rounded-full border border-landing-border bg-landing-blush px-[21px] pt-[10px] pb-[11px] font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-amber transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
-          >
+          <Button type="submit" size="sm" shape="pill" className="h-10 px-4 text-[13px]">
             Find cafés
-          </button>
+          </Button>
         </form>
 
-        <div className="flex flex-wrap items-center gap-[24px] pt-[4px] font-landing-mono text-[12px] leading-[16px] font-medium text-landing-body">
-          <span>1,420+ cafés mapped</span>
-          <span>Private &amp; exportable</span>
-        </div>
+        <ul className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-1">
+          {HERO_BULLETS.map((text) => (
+            <li key={text} className="flex items-center gap-2 text-[14px] text-base-content">
+              <CoffeeBean size={13} className="shrink-0 text-primary" />
+              {text}
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Right: Fanned Recent Visit Log Stack */}
-      <div className="relative flex min-h-[500px] items-center justify-center py-[24px] sm:min-h-[533px] lg:col-span-6">
+      <div className="relative flex min-h-[480px] items-center justify-center py-6 sm:min-h-[520px] lg:col-span-6">
         {/* Back Left Tilted Card */}
         <button
           type="button"
           onClick={() => setFrontIndex(backLeftIndex)}
           aria-label={`Bring ${backLeftLog.cafeName} visit log to front`}
-          className="group absolute top-[29px] left-[2px] hidden h-[288px] w-[224px] -rotate-6 flex-col items-start justify-between rounded-[12px] border border-landing-border bg-landing-blush p-[17px] text-left opacity-90 transition-transform duration-300 hover:-translate-y-1 hover:-rotate-8 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber sm:flex"
+          className="absolute top-8 left-0 hidden h-[280px] w-[216px] -rotate-6 flex-col items-start justify-between rounded-3xl border border-base-300 bg-base-200/95 p-5 text-left shadow-soft transition-transform duration-300 hover:-translate-y-1 hover:-rotate-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex"
         >
-          <div className="w-full pt-[4px]">
-            <p className="font-landing-mono text-[12px] leading-[16px] font-medium text-landing-body">
-              {backLeftLog.shortDate}
-            </p>
-            <p className="pt-[7px] font-landing-sans text-[16px] leading-[22px] font-bold text-landing-ink">
+          <div className="w-full">
+            <p className="text-xs font-medium tracking-[0.06em] text-secondary uppercase">{backLeftLog.shortDate}</p>
+            <p className="mt-2 font-display text-[17px] leading-snug font-semibold text-primary">
               {backLeftLog.shortName}
             </p>
-            <p className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-body">
-              {backLeftLog.shortMeta}
-            </p>
+            <p className="mt-0.5 text-[13px] text-secondary">{backLeftLog.shortMeta}</p>
+            <BeanRating value={backLeftLog.rating} size={11} className="mt-2.5" />
           </div>
-          <p
-            className={cn(
-              "font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px]",
-              backLeftLog.highlightTone === "slate" ? "text-landing-slate" : "text-landing-amber",
-            )}
-          >
+          <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-accent">
             {backLeftLog.highlightOrder}
-          </p>
+          </span>
         </button>
 
         {/* Back Right Tilted Card */}
@@ -109,46 +96,43 @@ function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedId
           type="button"
           onClick={() => setFrontIndex(backRightIndex)}
           aria-label={`Bring ${backRightLog.cafeName} visit log to front`}
-          className="group absolute top-[45px] right-[2px] hidden h-[288px] w-[224px] rotate-6 flex-col items-end justify-between rounded-[12px] border border-landing-border bg-landing-blush p-[17px] text-right opacity-90 transition-transform duration-300 hover:-translate-y-1 hover:rotate-8 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber sm:flex"
+          className="absolute top-12 right-0 hidden h-[280px] w-[216px] rotate-6 flex-col items-end justify-between rounded-3xl border border-base-300 bg-base-200/95 p-5 text-right shadow-soft transition-transform duration-300 hover:-translate-y-1 hover:rotate-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex"
         >
-          <div className="flex w-full flex-col items-end pt-[4px]">
-            <p className="font-landing-mono text-[12px] leading-[16px] font-medium text-landing-body">
-              {backRightLog.shortDate}
-            </p>
-            <p className="pt-[7px] font-landing-sans text-[16px] leading-[22px] font-bold text-landing-ink">
+          <div className="flex w-full flex-col items-end">
+            <p className="text-xs font-medium tracking-[0.06em] text-secondary uppercase">{backRightLog.shortDate}</p>
+            <p className="mt-2 font-display text-[17px] leading-snug font-semibold text-primary">
               {backRightLog.shortName}
             </p>
-            <p className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-body">
-              {backRightLog.shortMeta}
-            </p>
+            <p className="mt-0.5 text-[13px] text-secondary">{backRightLog.shortMeta}</p>
+            <BeanRating value={backRightLog.rating} size={11} className="mt-2.5" />
           </div>
-          <p
-            className={cn(
-              "font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px]",
-              backRightLog.highlightTone === "slate" ? "text-landing-slate" : "text-landing-amber",
-            )}
-          >
+          <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-secondary">
             {backRightLog.highlightOrder}
-          </p>
+          </span>
         </button>
 
         {/* Front Elevated Visit Log Card */}
-        <article className="relative z-10 flex w-full max-w-[448px] flex-col gap-[16px] rounded-[12px] border border-landing-border bg-surface p-[17px]">
-          <div className="flex w-full items-center justify-between gap-2">
-            <span className="rounded-full bg-landing-blush px-[12px] py-[4px] font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] uppercase text-landing-amber">
-              RECENT VISIT LOG
+        <article className="relative z-10 flex w-full max-w-[432px] flex-col gap-4 rounded-3xl border border-base-300 bg-surface p-5 shadow-float">
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-accent uppercase">
+              Recent Visit Log
             </span>
-            <span className="font-landing-mono text-[12px] leading-[16px] font-medium text-landing-body">
-              {frontLog.timestamp}
-            </span>
+            <span className="text-xs text-secondary">{frontLog.timestamp}</span>
           </div>
 
-          <div className="relative h-[178px] w-full overflow-hidden rounded-[4px] border border-landing-border bg-surface">
-            <div className="absolute bottom-[10px] left-[10px] inline-flex items-center gap-[4px] rounded-full border border-landing-border bg-base-100/95 px-[13px] py-[5px]">
-              <img src={iconPinHero} alt="" width={14} height={14} className="block shrink-0" />
-              <span className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-ink">
-                {frontLog.location}
-              </span>
+          {/* Café visual header matching PopularCafeCarousel's espresso roast fallback */}
+          <div className="relative h-40 w-full overflow-hidden rounded-2xl bg-primary text-white">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_25%,#9b6043_0%,#4b3025_42%,#2b1e1a_80%)]"
+            >
+              <div className="absolute -top-12 -right-8 size-48 rounded-full border border-white/10 bg-white/5" />
+              <CoffeeBean size={112} filled={false} className="absolute top-6 right-8 -rotate-25 text-[#edc5a3]/30" />
+              <CoffeeBean size={56} filled={false} className="absolute right-28 bottom-2 rotate-12 text-[#edc5a3]/15" />
+            </div>
+            <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-base-100/95 px-3 py-1 text-xs font-medium text-primary shadow-soft">
+              <MapPin size={12} className="shrink-0 text-accent" aria-hidden="true" />
+              <span>{frontLog.area}</span>
             </div>
             <button
               type="button"
@@ -156,75 +140,56 @@ function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedId
               aria-pressed={isFrontSaved}
               aria-label={`${isFrontSaved ? "Remove bookmark for" : "Bookmark"} ${frontLog.cafeName}`}
               className={cn(
-                "absolute right-[10px] bottom-[10px] flex size-[32px] items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber",
+                "absolute right-3 bottom-3 grid size-8 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
                 isFrontSaved
-                  ? "bg-landing-amber"
-                  : "border border-landing-border bg-base-100/95 hover:bg-landing-blush",
+                  ? "bg-accent text-accent-content"
+                  : "bg-white/25 text-white backdrop-blur hover:bg-white/35",
               )}
             >
-              <img
-                src={isFrontSaved ? iconBookmarkFilled : iconBookmarkOutline}
-                alt=""
-                width={16}
-                height={16}
-                className="block shrink-0"
-              />
+              <Bookmark size={14} fill={isFrontSaved ? "currentColor" : "none"} />
             </button>
           </div>
 
-          <div className="flex w-full items-start justify-between gap-3">
-            <div>
-              <h2 className="font-landing-display text-[20px] leading-[26px] font-semibold text-landing-ink">
-                {frontLog.cafeName}
-              </h2>
-              <p className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-body">
-                {frontLog.subtitle}
-              </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="truncate font-display text-xl font-semibold text-primary">{frontLog.cafeName}</h2>
+              <p className="text-[13px] text-secondary">{frontLog.subtitle}</p>
             </div>
-            <div className="flex shrink-0 items-center gap-[6px] pt-[4px]">
-              <img src={iconRating} alt="" width={16} height={16} className="block shrink-0" />
-              <span className="font-landing-mono text-[14px] leading-[20px] font-medium text-landing-ink">
-                {frontLog.rating}
-              </span>
+            <div className="flex shrink-0 items-center gap-1.5 pt-1">
+              <BeanRating value={frontLog.rating} size={13} />
+              <span className="text-xs font-semibold tabular-nums text-primary">{frontLog.rating.toFixed(1)}</span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-start gap-[4px]">
+          <ul className="flex flex-wrap gap-2">
             {frontLog.orders.map((order) => (
-              <span
-                key={order}
-                className="rounded-full border border-landing-border bg-landing-blush px-[13px] py-[5px] font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-ink"
+              <li
+                key={order.name}
+                className="flex items-center gap-2 rounded-full bg-base-200 px-3 py-1 text-[13px] text-base-content"
               >
-                {order}
-              </span>
+                <span>{order.name}</span>
+                <BeanRating value={order.rating} size={10} />
+              </li>
             ))}
-          </div>
+          </ul>
 
-          <div className="w-full rounded-[4px] bg-landing-blush p-[8px]">
-            <p className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-body">
-              {frontLog.note}
-            </p>
-          </div>
+          <p className="rounded-box border border-base-300/80 bg-base-100 px-3.5 py-2.5 text-[14px] leading-relaxed text-base-content">
+            “{frontLog.note}”
+          </p>
 
-          <div className="flex w-full items-center justify-between border-t border-landing-border pt-[9px]">
-            <div className="flex items-center gap-[8px]">
-              <span className="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-landing-amber font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-white">
-                {frontLog.authorInitial}
-              </span>
+          <div className="flex items-center justify-between border-t border-base-300 pt-3">
+            <div className="flex items-center gap-2.5">
+              <Avatar name={frontLog.authorName} size="sm" tone="accent" />
               <div>
-                <p className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-ink">
-                  {frontLog.authorName}
-                </p>
-                <p className="font-landing-mono text-[12px] leading-[16px] font-medium text-landing-body">
-                  {frontLog.authorMeta}
-                </p>
+                <p className="text-[13px] font-semibold text-primary">{frontLog.authorName}</p>
+                <p className="text-xs text-secondary">{frontLog.authorMeta}</p>
               </div>
             </div>
             <Link
               to={`/explore?q=${encodeURIComponent(frontLog.cafeName)}`}
-              className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] whitespace-nowrap text-landing-amber hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              View café →
+              View café <ArrowUpRight size={14} />
             </Link>
           </div>
         </article>

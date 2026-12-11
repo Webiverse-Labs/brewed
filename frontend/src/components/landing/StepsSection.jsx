@@ -1,28 +1,20 @@
 import { useState } from "react";
-import iconTipSearch from "../../assets/landing/icon-tip-search.svg";
-import iconSearchMap from "../../assets/landing/icon-search-map.svg";
-import mapStreets from "../../assets/landing/map-streets.svg";
-import iconPinWhite from "../../assets/landing/icon-pin-white.svg";
-import iconCafeVisit from "../../assets/landing/icon-cafe-visit.svg";
-import iconHomeBrew from "../../assets/landing/icon-home-brew.svg";
-import receiptBarcode from "../../assets/landing/receipt-barcode.svg";
-import iconTipLog from "../../assets/landing/icon-tip-log.svg";
-import iconTipBookmark from "../../assets/landing/icon-tip-bookmark.svg";
-import iconTrailPin from "../../assets/landing/icon-trail-pin.svg";
-import iconTrailBookmark from "../../assets/landing/icon-trail-bookmark.svg";
-import iconBookmarkOutline from "../../assets/landing/icon-bookmark-outline.svg";
-import { MAP_PINS, RECEIPT_MODES, SAVED_TRAIL_ITEMS } from "./landingData.js";
+import { Bookmark, Globe, Lock, MapPin, Search } from "lucide-react";
+import BeanRating from "../ui/BeanRating.jsx";
+import CoffeeBean from "../ui/CoffeeBean.jsx";
+import SectionLabel from "../ui/SectionLabel.jsx";
+import LogTypePicker from "../log/LogTypePicker.jsx";
+import { LOG_PREVIEW_ENTRIES, MAP_PINS, SAVED_TRAIL_ITEMS } from "./landingData.js";
 import { cn } from "../../lib/cn.js";
 
 function StepsSection() {
   const [activePinId, setActivePinId] = useState("solstice");
-  const [logMode, setLogMode] = useState("cafe");
-  const [highlightedChip, setHighlightedChip] = useState(null);
+  const [logType, setLogType] = useState("review");
+  const [previewRating, setPreviewRating] = useState(5);
   const [trailSaved, setTrailSaved] = useState(() => new Set(SAVED_TRAIL_ITEMS.map((item) => item.id)));
 
   const activePin = MAP_PINS.find((pin) => pin.id === activePinId) ?? MAP_PINS[0];
-  const receipt = RECEIPT_MODES[logMode];
-  const receiptTotal = receipt.items.reduce((sum, item) => sum + item.price, 0);
+  const entry = LOG_PREVIEW_ENTRIES[logType];
   const savedCount = 6 + trailSaved.size;
 
   const toggleTrailItem = (id) => {
@@ -37,81 +29,84 @@ function StepsSection() {
   return (
     <section
       id="how-it-works"
-      className="w-full scroll-mt-20 border-t border-landing-border bg-surface pb-[64px]"
+      className="w-full scroll-mt-20 border-y border-base-300 bg-surface py-16 md:py-20"
     >
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-[64px] px-5 py-[64px] sm:px-8">
+      <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-16 px-5 md:px-10">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="flex flex-col gap-[4px]">
-            <p className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.6px] uppercase text-landing-amber">
-              STEP-BY-STEP GUIDE
-            </p>
-            <h2 className="font-landing-display text-[32px] leading-[1.15] font-bold tracking-[-0.5px] text-primary sm:text-[40px] sm:leading-[46px]">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="flex flex-col gap-1.5">
+            <SectionLabel as="p">Step-by-step guide</SectionLabel>
+            <h2 className="font-display text-[30px] leading-tight font-medium text-primary sm:text-[36px]">
               Three steps to remember every cup
             </h2>
           </div>
 
-          <p className="max-w-[384px] font-landing-sans text-[16px] leading-[24px] font-normal text-landing-body">
-            Follow this visual walkthrough to find nearby cafés, record what you ordered, and keep your favorite spots
-            organized.
+          <p className="max-w-sm text-[15px] leading-relaxed text-secondary">
+            Explore nearby cafés on the map, log your order and bean rating in seconds, and keep your favorite spots
+            organized in one place.
           </p>
         </div>
 
         {/* Step 01: Search & Explore Map */}
         <div
           id="explore-map"
-          className="grid scroll-mt-24 grid-cols-1 items-center gap-[32px] lg:grid-cols-12"
+          className="grid scroll-mt-24 grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
         >
-          <div className="flex flex-col items-start gap-[16px] lg:col-span-5">
-            <div className="flex items-center gap-[8px]">
-              <span className="rounded-full border border-landing-border bg-landing-blush px-[13px] py-[5px] font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-amber">
-                STEP 01
+          <div className="flex flex-col items-start gap-4 lg:col-span-5">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold tracking-[0.06em] text-accent uppercase">
+                Step 01
               </span>
-              <span className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-body">
-                Search &amp; Explore
-              </span>
+              <span className="text-[13px] font-medium text-secondary">Search &amp; Explore</span>
             </div>
 
-            <h3 className="font-landing-display text-[28px] leading-[1.2] font-bold tracking-[-0.25px] text-primary sm:text-[32px] sm:leading-[38px]">
-              Search cafés by
-              <br />
-              name, street, or area
+            <h3 className="font-display text-[28px] leading-tight font-medium text-primary sm:text-[32px]">
+              Search cafés by name, street, or area
             </h3>
 
-            <p className="font-landing-sans text-[16px] leading-[24px] font-normal text-landing-body">
-              Type a neighborhood, café name, or drink craving into the search bar—or pan across the interactive Explore
-              map to spot pinned roasters near you.
+            <p className="text-[15px] leading-relaxed text-secondary">
+              Filter by neighborhood, café name, or vibe—or pan across the interactive Explore map to spot pinned
+              roasters around you.
             </p>
 
-            <div className="flex w-full items-center gap-[8px] rounded-[4px] border border-landing-border bg-landing-blush px-[17px] py-[9px]">
-              <img src={iconTipSearch} alt="" width={16} height={16} className="block shrink-0" />
-              <p className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-ink">
-                Tap any map pin to preview ratings and address.
-              </p>
+            <div className="flex w-full items-center gap-2.5 rounded-box border border-base-300 bg-accent-soft/70 px-4 py-2.5 text-sm text-base-content">
+              <MapPin size={16} className="shrink-0 text-accent" aria-hidden="true" />
+              <span>Tap any map pin to preview ratings and location details.</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-[16px] rounded-[12px] border border-landing-border bg-base-100 p-[17px] lg:col-span-7">
-            <div className="flex w-full items-center justify-between gap-3 rounded-full border border-landing-border bg-surface px-[17px] py-[9px]">
-              <div className="flex min-w-0 items-center gap-[8px]">
-                <img src={iconSearchMap} alt="" width={16} height={16} className="block shrink-0" />
-                <span className="truncate font-landing-sans text-[14px] leading-[20px] font-normal text-landing-ink">
-                  Tala, North Caloocan
-                </span>
+          <div className="flex flex-col gap-4 rounded-3xl border border-base-300 bg-base-100 p-5 shadow-soft lg:col-span-7">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-base-300 bg-surface px-4 py-2.5">
+              <div className="flex min-w-0 items-center gap-2 text-sm text-base-content">
+                <Search size={15} className="shrink-0 text-secondary" aria-hidden="true" />
+                <span className="truncate">Tala, North Caloocan</span>
               </div>
-              <span className="shrink-0 rounded-full bg-landing-blush px-[10px] py-[2px] font-landing-mono text-[12px] leading-[16px] font-medium text-landing-amber">
-                3 cafés found
+              <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
+                3 cafés pinned
               </span>
             </div>
 
-            <div className="relative h-[256px] w-full overflow-hidden rounded-[4px] border border-landing-border bg-landing-blush">
-              <img
-                src={mapStreets}
-                alt=""
-                width={660}
-                height={254}
-                className="pointer-events-none absolute inset-0 block size-full object-cover"
-              />
+            <div className="relative h-[260px] w-full overflow-hidden rounded-2xl border border-base-300 bg-base-200/75">
+              {/* Subtle warm street grid matching Brewed paper tokens */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 640 260"
+                className="pointer-events-none absolute inset-0 size-full object-cover"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M0 70 L640 120 M0 180 L640 155 M140 0 L195 260 M390 0 L345 260 M530 0 L560 260"
+                  stroke="#fbf9f5"
+                  strokeWidth="12"
+                  fill="none"
+                />
+                <path
+                  d="M0 70 L640 120 M0 180 L640 155 M140 0 L195 260 M390 0 L345 260"
+                  stroke="#e8e2d9"
+                  strokeWidth="1.5"
+                  fill="none"
+                />
+              </svg>
 
               {MAP_PINS.map((pin) => {
                 const selected = pin.id === activePin.id;
@@ -122,289 +117,163 @@ function StepsSection() {
                     onClick={() => setActivePinId(pin.id)}
                     aria-pressed={selected}
                     className={cn(
-                      "absolute inline-flex items-center gap-[4px] rounded-full border border-base-100 px-[13px] py-[5px] font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] whitespace-nowrap text-white transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                      "absolute inline-flex items-center gap-1.5 rounded-full border-2 border-white px-3 py-1 text-xs font-semibold whitespace-nowrap shadow-soft transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                       pin.positionClass,
-                      selected ? "z-20 bg-landing-amber shadow-soft" : "z-10 bg-landing-slate",
+                      selected
+                        ? "z-20 bg-accent text-accent-content"
+                        : "z-10 bg-primary text-primary-content",
                     )}
                   >
-                    <img src={iconPinWhite} alt="" width={14} height={14} className="block shrink-0" />
+                    <MapPin size={12} aria-hidden="true" />
                     <span>{pin.label}</span>
                   </button>
                 );
               })}
 
-              <div className="absolute bottom-[12px] left-[12px] z-20 inline-flex items-center gap-[8px] rounded-[4px] border border-landing-border bg-surface px-[17px] py-[9px]">
-                <span className="size-[10px] shrink-0 rounded-full bg-landing-amber" aria-hidden="true" />
-                <div>
-                  <p className="font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px] text-landing-ink">
-                    {activePin.name}
+              <div className="absolute right-3 bottom-3 left-3 z-20 flex items-center justify-between gap-3 rounded-2xl border border-base-300 bg-surface px-4 py-3 shadow-soft sm:right-auto">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-[15px] font-semibold text-primary">{activePin.name}</p>
+                  <p className="truncate text-xs text-secondary">
+                    {activePin.area} · {activePin.distance}
                   </p>
-                  <p className="font-landing-mono text-[12px] leading-[16px] font-medium text-landing-body">
-                    {activePin.meta}
-                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <BeanRating value={activePin.rating} size={12} />
+                  <span className="text-xs font-semibold tabular-nums text-primary">
+                    {activePin.rating.toFixed(1)}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Step 02: Interactive Visit Logger & Thermal Receipt */}
+        {/* Step 02: Log a Visit (reuses real LogTypePicker & BeanRating) */}
         <div
           id="visit-log"
-          className="grid scroll-mt-24 grid-cols-1 items-center gap-[32px] lg:grid-cols-12"
+          className="grid scroll-mt-24 grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
         >
-          <div className="order-2 grid grid-cols-1 items-start gap-[16px] rounded-[12px] border border-landing-border bg-base-100 p-[20px] sm:grid-cols-12 sm:p-[25px] lg:order-1 lg:col-span-7">
-            {/* Logger Controls */}
-            <div className="flex flex-col gap-[32px] sm:col-span-6 sm:gap-[46px]">
-              <div className="flex flex-col gap-[8px]">
-                <p className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] uppercase text-landing-body">
-                  WHAT ARE YOU LOGGING?
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLogMode("cafe");
-                    setHighlightedChip(null);
-                  }}
-                  aria-pressed={logMode === "cafe"}
-                  className={cn(
-                    "flex w-full items-center gap-[8px] rounded-[4px] px-[9px] py-[8px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber",
-                    logMode === "cafe"
-                      ? "bg-primary text-base-100"
-                      : "border border-landing-border bg-surface text-landing-ink hover:bg-landing-blush",
-                  )}
-                >
-                  <img
-                    src={iconCafeVisit}
-                    alt=""
-                    width={16}
-                    height={16}
-                    className={cn("block shrink-0", logMode !== "cafe" && "brightness-0")}
-                  />
-                  <div>
-                    <p
-                      className={cn(
-                        "font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px]",
-                        logMode === "cafe" ? "text-base-100" : "text-landing-ink",
-                      )}
-                    >
-                      Café Visit
-                    </p>
-                    <p
-                      className={cn(
-                        "font-landing-sans text-[14px] leading-[20px] font-normal",
-                        logMode === "cafe" ? "text-landing-blush-soft" : "text-landing-body",
-                      )}
-                    >
-                      Dine-in or takeaway
-                    </p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLogMode("home");
-                    setHighlightedChip(null);
-                  }}
-                  aria-pressed={logMode === "home"}
-                  className={cn(
-                    "flex w-full items-center gap-[8px] rounded-[4px] px-[9px] py-[8px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber",
-                    logMode === "home"
-                      ? "bg-primary text-base-100"
-                      : "border border-landing-border bg-surface text-landing-ink hover:bg-landing-blush",
-                  )}
-                >
-                  <img
-                    src={iconHomeBrew}
-                    alt=""
-                    width={16}
-                    height={16}
-                    className={cn("block shrink-0", logMode === "home" && "brightness-0 invert")}
-                  />
-                  <div>
-                    <p
-                      className={cn(
-                        "font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px]",
-                        logMode === "home" ? "text-base-100" : "text-landing-ink",
-                      )}
-                    >
-                      Home Brew
-                    </p>
-                    <p
-                      className={cn(
-                        "font-landing-sans text-[14px] leading-[20px] font-normal",
-                        logMode === "home" ? "text-landing-blush-soft" : "text-landing-body",
-                      )}
-                    >
-                      Beans &amp; recipe
-                    </p>
-                  </div>
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-[4px]">
-                <p className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] uppercase text-landing-body">
-                  ORDER ITEMS &amp; RATING
-                </p>
-                <div className="flex flex-wrap gap-[4px]">
-                  {receipt.chips.map((chip) => {
-                    const active = highlightedChip === chip;
-                    return (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() => setHighlightedChip((prev) => (prev === chip ? null : chip))}
-                        aria-pressed={active}
-                        className={cn(
-                          "rounded-full border px-[11px] py-[5px] font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber",
-                          active
-                            ? "border-landing-amber bg-landing-blush text-landing-amber"
-                            : "border-landing-border bg-surface text-landing-ink hover:bg-landing-blush",
-                        )}
-                      >
-                        {chip}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+          <div className="order-2 flex flex-col gap-4 rounded-3xl border border-base-300 bg-base-100 p-5 shadow-soft lg:order-1 lg:col-span-7">
+            <div className="flex flex-col gap-2">
+              <SectionLabel as="p" className="text-[12px]">
+                What are you logging?
+              </SectionLabel>
+              <LogTypePicker value={logType} onChange={setLogType} />
             </div>
 
-            {/* Live Thermal Paper Receipt */}
-            <div className="flex flex-col gap-[8px] rounded-[4px] border border-landing-border bg-surface p-[17px] sm:col-span-6">
-              <div className="flex flex-col items-center border-b border-dashed border-landing-border pb-[9px] text-center">
-                <p className="font-landing-sans text-[16px] leading-[22px] font-bold uppercase text-primary">
-                  {receipt.title}
-                </p>
-                <p className="font-landing-mono text-[12px] leading-[16px] font-medium text-landing-body">
-                  {receipt.meta}
-                </p>
+            {/* Live Visit Entry Card matching ReviewCard */}
+            <div className="flex flex-col gap-3 rounded-box border border-base-300 bg-surface p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-display text-[16px] font-semibold text-primary">{entry.cafeName}</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-secondary">
+                    {logType === "review" ? <Globe size={12} className="text-accent" /> : <Lock size={12} className="text-secondary" />}
+                    <span>{entry.date}</span>
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <BeanRating
+                    value={previewRating}
+                    onChange={setPreviewRating}
+                    size={14}
+                    label="Preview overall rating"
+                  />
+                  <span className="text-xs font-semibold tabular-nums text-primary">{previewRating}.0</span>
+                </div>
               </div>
 
-              <div className="flex flex-col gap-[4px]">
-                {receipt.items.map((item) => {
-                  const isHighlighted = highlightedChip && item.chip === highlightedChip;
-                  return (
-                    <div
-                      key={item.id}
-                      className={cn(
-                        "flex items-center justify-between gap-2 rounded-[2px] font-landing-mono text-[12px] leading-[16px] font-medium text-landing-ink transition-colors",
-                        isHighlighted && "bg-landing-blush text-landing-amber",
-                      )}
-                    >
-                      <span>{item.label}</span>
-                      <span>₱{item.price}</span>
-                    </div>
-                  );
-                })}
-              </div>
+              <p className="text-[14px] leading-relaxed text-base-content">{entry.note}</p>
 
-              <div className="flex items-center justify-between border-t border-dashed border-landing-border pt-[9px] font-landing-mono text-[14px] leading-[20px] font-medium text-primary">
-                <span>TOTAL</span>
-                <span>₱{receiptTotal}</span>
-              </div>
-
-              <div className="flex flex-col items-center gap-[4px] pt-[4px]">
-                <p className="font-landing-mono text-[12px] leading-[16px] font-medium uppercase text-landing-amber">
-                  LOGGED TO BREWED
-                </p>
-                <img src={receiptBarcode} alt="" width={160} height={24} className="block shrink-0" />
-              </div>
+              <ul className="flex flex-wrap gap-2">
+                {entry.items.map((item) => (
+                  <li
+                    key={item.name}
+                    className="flex items-center gap-2 rounded-full bg-base-200 px-3 py-1 text-xs font-medium text-base-content"
+                  >
+                    <span>{item.name}</span>
+                    <BeanRating value={item.rating} size={10} />
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
-          <div className="order-1 flex flex-col items-start gap-[16px] lg:order-2 lg:col-span-5 lg:pl-[24px]">
-            <div className="flex items-center gap-[8px]">
-              <span className="rounded-full border border-landing-border bg-landing-blush px-[13px] py-[5px] font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-amber">
-                STEP 02
+          <div className="order-1 flex flex-col items-start gap-4 lg:order-2 lg:col-span-5">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold tracking-[0.06em] text-accent uppercase">
+                Step 02
               </span>
-              <span className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-body">
-                Under 30 seconds
-              </span>
+              <span className="text-[13px] font-medium text-secondary">Under 30 seconds</span>
             </div>
 
-            <h3 className="font-landing-display text-[28px] leading-[1.2] font-bold tracking-[-0.25px] text-primary sm:text-[32px] sm:leading-[38px]">
-              Log your order, rating,
-              <br />
-              and a quick note
+            <h3 className="font-display text-[28px] leading-tight font-medium text-primary sm:text-[32px]">
+              Publish a review or keep a private diary
             </h3>
 
-            <p className="font-landing-sans text-[16px] leading-[24px] font-normal text-landing-body">
-              Record your drink, pastries, and five-bean score while your espresso is still warm—plus quick impressions
-              on seating, outlets, or roast profile.
+            <p className="text-[15px] leading-relaxed text-secondary">
+              Record your drinks, pastries, and five-bean score while your espresso is still warm—share reviews with the
+              community or keep personal tasting notes private.
             </p>
 
-            <div className="flex w-full items-center gap-[8px] rounded-[4px] border border-landing-border bg-landing-blush px-[17px] py-[9px]">
-              <img src={iconTipLog} alt="" width={14.86} height={16} className="block shrink-0" />
-              <p className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-ink">
-                Add order tags so you never forget what you ordered last time.
-              </p>
+            <div className="flex w-full items-center gap-2.5 rounded-box border border-base-300 bg-accent-soft/70 px-4 py-2.5 text-sm text-base-content">
+              <CoffeeBean size={15} className="shrink-0 text-accent" />
+              <span>Rate both the café and each drink or pastry you ordered.</span>
             </div>
           </div>
         </div>
 
-        {/* Step 03: Saved Trail */}
-        <div className="grid grid-cols-1 items-center gap-[32px] lg:grid-cols-12">
-          <div className="flex flex-col items-start gap-[16px] lg:col-span-5">
-            <div className="flex items-center gap-[8px]">
-              <span className="rounded-full border border-landing-border bg-landing-blush px-[13px] py-[5px] font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-amber">
-                STEP 03
+        {/* Step 03: Saved Cafés & Trail (matches CompactCafeRow + BookmarkBtn) */}
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="flex flex-col items-start gap-4 lg:col-span-5">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold tracking-[0.06em] text-accent uppercase">
+                Step 03
               </span>
-              <span className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-body">
-                Personal archive
-              </span>
+              <span className="text-[13px] font-medium text-secondary">Personal archive</span>
             </div>
 
-            <h3 className="font-landing-display text-[28px] leading-[1.2] font-bold tracking-[-0.25px] text-primary sm:text-[32px] sm:leading-[38px]">
-              Bookmark favorites
-              <br />
-              and revisit your trail
+            <h3 className="font-display text-[28px] leading-tight font-medium text-primary sm:text-[32px]">
+              Bookmark favorites and revisit your trail
             </h3>
 
-            <p className="font-landing-sans text-[16px] leading-[24px] font-normal text-landing-body">
-              Keep a curated wishlist of must-try cafés alongside your visit history, neatly grouped by neighborhood for
-              your next morning walk.
+            <p className="text-[15px] leading-relaxed text-secondary">
+              Keep a curated wishlist of must-try cafés alongside your visited spots and full review history—all neatly
+              organized on your Brewed profile.
             </p>
 
-            <div className="flex w-full items-center gap-[8px] rounded-[4px] border border-landing-border bg-landing-blush px-[17px] py-[9px]">
-              <img src={iconTipBookmark} alt="" width={16} height={16} className="block shrink-0" />
-              <p className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-ink">
-                One-tap bookmarks save spots to your profile instantly.
-              </p>
+            <div className="flex w-full items-center gap-2.5 rounded-box border border-base-300 bg-accent-soft/70 px-4 py-2.5 text-sm text-base-content">
+              <Bookmark size={16} className="shrink-0 text-accent" aria-hidden="true" />
+              <span>One-tap bookmarks save cafés to your Favorites tab instantly.</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-[16px] rounded-[12px] border border-landing-border bg-base-100 p-[20px] sm:p-[25px] lg:col-span-7">
+          <div className="flex flex-col gap-4 rounded-3xl border border-base-300 bg-base-100 p-5 shadow-soft lg:col-span-7">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="font-landing-sans text-[18px] leading-[24px] font-bold text-primary">
-                Margot&apos;s Saved Trail
-              </h4>
-              <span className="font-landing-mono text-[12px] leading-[16px] font-medium text-landing-amber">
+              <h4 className="font-display text-lg font-medium text-primary">Margot&apos;s Saved Cafés</h4>
+              <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent tabular-nums">
                 {savedCount} {savedCount === 1 ? "café" : "cafés"} saved
               </span>
             </div>
 
-            <div className="flex flex-col gap-[8px]">
+            <div className="flex flex-col gap-2.5">
               {SAVED_TRAIL_ITEMS.map((item) => {
                 const isSaved = trailSaved.has(item.id);
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-[4px] border border-landing-border bg-surface p-[17px]"
+                    className="flex items-center justify-between gap-3 rounded-box border border-base-300 bg-surface p-3 transition-colors hover:bg-base-200/40"
                   >
-                    <div className="flex min-w-0 items-center gap-[8px]">
-                      <span className="flex size-[36px] shrink-0 items-center justify-center rounded-[4px] border border-landing-border bg-landing-blush p-px">
-                        <img src={iconTrailPin} alt="" width={16} height={16} className="block shrink-0" />
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-base-200 text-primary">
+                        <CoffeeBean size={18} filled={false} />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate font-landing-sans text-[16px] leading-[22px] font-bold text-landing-ink">
-                          {item.name}
+                        <p className="truncate font-display text-[15px] font-semibold text-primary">{item.name}</p>
+                        <p className="flex items-center gap-1 text-[13px] text-secondary">
+                          <MapPin size={12} className="shrink-0" aria-hidden="true" />
+                          <span className="truncate">{item.area}</span>
                         </p>
-                        <p className="truncate font-landing-sans text-[14px] leading-[20px] font-normal text-landing-body">
-                          {item.meta}
-                        </p>
+                        <BeanRating value={item.rating} size={11} className="mt-1" />
                       </div>
                     </div>
 
@@ -414,19 +283,13 @@ function StepsSection() {
                       aria-pressed={isSaved}
                       aria-label={`${isSaved ? "Remove" : "Save"} ${item.name} in saved trail`}
                       className={cn(
-                        "flex size-[32px] shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber",
+                        "grid size-8 shrink-0 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                         isSaved
-                          ? "bg-landing-amber"
-                          : "border border-landing-border bg-base-100 hover:bg-landing-blush",
+                          ? "bg-accent text-accent-content"
+                          : "bg-neutral-100 text-base-content hover:bg-base-300",
                       )}
                     >
-                      <img
-                        src={isSaved ? iconTrailBookmark : iconBookmarkOutline}
-                        alt=""
-                        width={16}
-                        height={16}
-                        className="block shrink-0"
-                      />
+                      <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} />
                     </button>
                   </div>
                 );

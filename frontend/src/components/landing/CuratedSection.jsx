@@ -1,60 +1,60 @@
 import { Link } from "react-router-dom";
-import iconBookmarkFilled from "../../assets/landing/icon-bookmark-filled.svg";
-import iconBookmarkOutline from "../../assets/landing/icon-bookmark-outline.svg";
-import iconPinCard from "../../assets/landing/icon-pin-card.svg";
-import { CURATED_CAFES } from "./landingData.js";
+import { Bookmark, ChevronRight, MapPin } from "lucide-react";
+import BeanRating from "../ui/BeanRating.jsx";
+import Button from "../ui/Button.jsx";
+import CoffeeBean from "../ui/CoffeeBean.jsx";
+import SectionLabel from "../ui/SectionLabel.jsx";
+import CafeImg from "../cafe/CafeImg.jsx";
 import { cn } from "../../lib/cn.js";
 
-function CuratedSection({ activeQuery, onClearQuery, savedIds, onToggleSave }) {
+function CuratedSection({ cafes, isLiveData, activeQuery, onClearQuery, savedIds, onToggleSave }) {
   const normalized = activeQuery.trim().toLowerCase();
   const visibleCafes = normalized
-    ? CURATED_CAFES.filter((cafe) =>
-        [cafe.name, cafe.location, cafe.tag, cafe.signature].some((field) =>
+    ? cafes.filter((cafe) =>
+        [cafe.name, cafe.area, ...(cafe.tags ?? []), cafe.signature ?? ""].some((field) =>
           field.toLowerCase().includes(normalized),
         ),
       )
-    : CURATED_CAFES;
+    : cafes;
 
   return (
     <section
       id="curated"
-      className="mx-auto flex w-full max-w-[1280px] scroll-mt-24 flex-col gap-[32px] border-t border-landing-border px-5 pt-[65px] pb-[64px] sm:px-8"
+      className="mx-auto flex w-full max-w-[1160px] scroll-mt-24 flex-col gap-7 border-t border-base-300 px-5 py-16 md:px-10"
     >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-[4px]">
-          <p className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.6px] uppercase text-landing-amber">
-            CURATED IN YOUR NEIGHBORHOOD
-          </p>
-          <h2 className="font-landing-display text-[32px] leading-[1.15] font-bold tracking-[-0.5px] text-primary sm:text-[40px] sm:leading-[46px]">
+        <div className="flex flex-col gap-1.5">
+          <SectionLabel as="p">Curated in your neighborhood</SectionLabel>
+          <h2 className="font-display text-[30px] leading-tight font-medium text-primary sm:text-[36px]">
             Cafés worth the detour
           </h2>
         </div>
 
         <Link
           to={normalized ? `/explore?q=${encodeURIComponent(activeQuery.trim())}` : "/explore"}
-          className="font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px] whitespace-nowrap text-landing-amber hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
+          className="inline-flex items-center gap-0.5 text-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Explore all cafés →
+          Explore all cafés <ChevronRight size={15} />
         </Link>
       </div>
 
       {normalized && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-landing-border bg-landing-blush px-4 py-2.5 text-[14px] text-landing-body">
-          <p className="font-landing-sans">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-box border border-base-300 bg-accent-soft px-4 py-3 text-sm text-base-content">
+          <p>
             Showing {visibleCafes.length} curated {visibleCafes.length === 1 ? "match" : "matches"} for{" "}
-            <span className="font-bold text-landing-ink">“{activeQuery.trim()}”</span>
+            <span className="font-semibold">“{activeQuery.trim()}”</span>
           </p>
           <div className="flex items-center gap-4">
             <Link
               to={`/explore?q=${encodeURIComponent(activeQuery.trim())}`}
-              className="font-landing-sans text-[13px] font-bold text-landing-amber hover:underline"
+              className="text-[13px] font-medium text-accent hover:underline"
             >
-              Search full map →
+              Search full map
             </Link>
             <button
               type="button"
               onClick={onClearQuery}
-              className="font-landing-sans text-[13px] font-bold text-landing-ink hover:underline"
+              className="text-[13px] font-medium text-secondary hover:text-primary hover:underline"
             >
               Clear
             </button>
@@ -63,59 +63,71 @@ function CuratedSection({ activeQuery, onClearQuery, savedIds, onToggleSave }) {
       )}
 
       {visibleCafes.length > 0 ? (
-        <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {visibleCafes.map((cafe) => {
             const saved = savedIds.has(cafe.id);
+            const primaryTag = cafe.tags?.[0];
+            const cardHref = isLiveData ? `/cafes/${cafe.id}` : `/explore?q=${encodeURIComponent(cafe.name)}`;
+
             return (
               <article
                 key={cafe.id}
-                className="flex flex-col overflow-hidden rounded-[12px] border border-landing-border bg-surface"
+                className="group flex flex-col overflow-hidden rounded-box border border-base-300 bg-surface transition-shadow hover:shadow-soft"
               >
-                <div className="relative h-[176px] w-full bg-surface">
-                  <span className="absolute top-[12px] left-[12px] rounded-full border border-landing-border bg-base-100/95 px-[13px] py-[5px] font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-ink">
-                    {cafe.tag}
-                  </span>
+                <div className="relative h-40 w-full overflow-hidden">
+                  {cafe.photo ? (
+                    <CafeImg cafe={cafe} />
+                  ) : (
+                    <div className="relative flex size-full items-center justify-center bg-base-200 text-muted">
+                      <CoffeeBean size={40} filled={false} className="text-primary/15 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                  )}
+
+                  {primaryTag && (
+                    <span className="absolute top-3 left-3 rounded-full border border-base-300 bg-base-100/95 px-2.5 py-1 text-xs font-medium text-primary backdrop-blur-xs">
+                      {primaryTag}
+                    </span>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => onToggleSave(cafe.id)}
                     aria-pressed={saved}
                     aria-label={`${saved ? "Remove" : "Save"} ${cafe.name}`}
                     className={cn(
-                      "absolute top-[12px] right-[12px] flex size-[32px] items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber",
+                      "absolute top-3 right-3 grid size-8 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                       saved
-                        ? "bg-landing-amber"
-                        : "border border-landing-border bg-base-100/95 hover:bg-landing-blush",
+                        ? "bg-accent text-accent-content"
+                        : "bg-neutral-100 text-base-content hover:bg-base-300",
                     )}
                   >
-                    <img
-                      src={saved ? iconBookmarkFilled : iconBookmarkOutline}
-                      alt=""
-                      width={16}
-                      height={16}
-                      className="block shrink-0"
-                    />
+                    <Bookmark size={14} fill={saved ? "currentColor" : "none"} />
                   </button>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between gap-[8px] p-[16px]">
+                <div className="flex flex-1 flex-col justify-between gap-3 p-4">
                   <div>
-                    <h3 className="font-landing-sans text-[16px] leading-[22px] font-bold text-landing-ink">
+                    <Link
+                      to={cardHref}
+                      className="block truncate font-display text-[16px] font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                    >
                       {cafe.name}
-                    </h3>
-                    <div className="flex items-center gap-[4px] pt-[4px]">
-                      <img src={iconPinCard} alt="" width={14} height={14} className="block shrink-0" />
-                      <p className="truncate font-landing-sans text-[14px] leading-[20px] font-normal text-landing-body">
-                        {cafe.location}
-                      </p>
-                    </div>
+                    </Link>
+                    <p className="mt-1 flex items-center gap-1 text-[13px] text-secondary">
+                      <MapPin size={13} className="shrink-0" aria-hidden="true" />
+                      <span className="truncate">{cafe.area}</span>
+                    </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 border-t border-landing-border pt-[9px]">
-                    <span className="font-landing-mono text-[12px] leading-[16px] font-medium whitespace-nowrap text-landing-amber">
-                      {cafe.ratingText}
-                    </span>
-                    <span className="truncate font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.5px] text-landing-body">
-                      {cafe.signature}
+                  <div className="flex items-center justify-between gap-2 border-t border-base-300 pt-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <BeanRating value={cafe.rating} size={12} />
+                      <span className="text-xs font-medium tabular-nums text-secondary">
+                        {Number(cafe.rating ?? 0).toFixed(1)}
+                      </span>
+                    </div>
+                    <span className="truncate text-xs font-medium text-secondary">
+                      {cafe.signature ?? `${cafe.visits ?? 0} visits`}
                     </span>
                   </div>
                 </div>
@@ -124,24 +136,15 @@ function CuratedSection({ activeQuery, onClearQuery, savedIds, onToggleSave }) {
           })}
         </div>
       ) : (
-        <div className="rounded-[12px] border border-landing-border bg-surface p-8 text-center">
-          <p className="font-landing-sans text-[15px] text-landing-body">
-            No curated preview cafés matched that query yet.
-          </p>
+        <div className="rounded-box border border-base-300 bg-surface p-8 text-center">
+          <p className="text-[15px] text-secondary">No curated preview cafés matched that query yet.</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to={`/explore?q=${encodeURIComponent(activeQuery.trim())}`}
-              className="rounded-full bg-primary px-5 py-2 font-landing-sans text-[13px] font-bold text-base-100"
-            >
+            <Button to={`/explore?q=${encodeURIComponent(activeQuery.trim())}`} size="sm" shape="pill">
               Search all cafés on Explore map
-            </Link>
-            <button
-              type="button"
-              onClick={onClearQuery}
-              className="rounded-full border border-landing-border bg-surface px-5 py-2 font-landing-sans text-[13px] font-bold text-landing-ink"
-            >
+            </Button>
+            <Button variant="outline" size="sm" shape="pill" onClick={onClearQuery}>
               Reset preview
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -46,9 +46,6 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-landing-display: "Playfair Display", Georgia, serif;
-  --font-landing-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-landing-mono: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
 
   --color-surface: #ffffff;
   --color-primary-soft: #4b3f3b;
@@ -56,15 +53,6 @@
   --color-unread: #f8f2ed;
   --color-muted: #a89f98;
   --color-neutral-100: #edebe6;
-
-  --color-landing-border: #d7c3b3;
-  --color-landing-blush: #fff1ed;
-  --color-landing-blush-soft: #ffede8;
-  --color-landing-amber: #7b4400;
-  --color-landing-ink: #251915;
-  --color-landing-body: #524438;
-  --color-landing-slate: #3f6377;
-  --color-landing-divider: #857466;
 
   --shadow-soft: 0 8px 24px rgb(43 30 26 / 0.08);
   --shadow-float: 0 20px 48px rgb(43 30 26 / 0.14);

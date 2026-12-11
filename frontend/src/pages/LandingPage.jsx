@@ -1,23 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import LandingNavbar from "../components/landing/LandingNavbar.jsx";
 import HeroSection from "../components/landing/HeroSection.jsx";
 import CuratedSection from "../components/landing/CuratedSection.jsx";
 import StepsSection from "../components/landing/StepsSection.jsx";
-import { CURATED_CAFES } from "../components/landing/landingData.js";
+import Button from "../components/ui/Button.jsx";
+import Logo from "../components/ui/Logo.jsx";
+import SectionLabel from "../components/ui/SectionLabel.jsx";
+import { FALLBACK_CURATED_CAFES } from "../components/landing/landingData.js";
 import { useAuth } from "../hooks/useAuth.js";
-import brewedMarkFooter from "../assets/landing/brewed-mark-footer.svg";
+import api from "../lib/api.js";
 
 function LandingPage() {
   const { user } = useAuth() ?? {};
   const [activeNav, setActiveNav] = useState("discover");
-  const primaryCtaTo = user ? (user.role === "admin" ? "/admin" : "/home") : "/signup";
-  const primaryCtaLabel = user ? (user.role === "admin" ? "Open Admin Panel" : "Go to Home") : "Create free account";
   const [searchInput, setSearchInput] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
+  const [liveCafes, setLiveCafes] = useState(null);
   const [savedIds, setSavedIds] = useState(
-    () => new Set(CURATED_CAFES.filter((cafe) => cafe.defaultSaved).map((cafe) => cafe.id)),
+    () => new Set(FALLBACK_CURATED_CAFES.filter((cafe) => cafe.defaultSaved).map((cafe) => cafe.id)),
   );
+
+  // Pull live public cafés when the API is available; fall back seamlessly to curated previews.
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get("/cafes?sort=popular&limit=4")
+      .then(({ data }) => {
+        if (!cancelled && Array.isArray(data?.cafes) && data.cafes.length > 0) {
+          setLiveCafes(data.cafes);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const primaryCtaTo = user ? (user.role === "admin" ? "/admin" : "/home") : "/signup";
+  const primaryCtaLabel = user ? (user.role === "admin" ? "Open Admin Panel" : "Go to Home") : "Create free account";
+  const displayedCafes = liveCafes ?? FALLBACK_CURATED_CAFES;
 
   const toggleSave = (id) => {
     setSavedIds((prev) => {
@@ -40,10 +62,10 @@ function LandingPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-base-100 text-primary">
+    <div className="flex min-h-screen flex-col bg-base-100 text-base-content">
       <LandingNavbar activeNav={activeNav} onSelectNav={setActiveNav} user={user} />
 
-      <main className="flex flex-1 flex-col items-center pb-[64px]">
+      <main className="flex flex-1 flex-col items-center pb-16 md:pb-20">
         <HeroSection
           searchInput={searchInput}
           onSearchInputChange={setSearchInput}
@@ -53,6 +75,8 @@ function LandingPage() {
         />
 
         <CuratedSection
+          cafes={displayedCafes}
+          isLiveData={Boolean(liveCafes)}
           activeQuery={activeQuery}
           onClearQuery={handleClearQuery}
           savedIds={savedIds}
@@ -61,60 +85,43 @@ function LandingPage() {
 
         <StepsSection />
 
-        {/* Section 4: Closing CTA Card */}
-        <section className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">
-          <div className="flex w-full flex-col items-center gap-[16px] rounded-[16px] border border-landing-border bg-landing-blush px-6 py-12 text-center sm:px-[33px] sm:py-[65px]">
-            <p className="font-landing-sans text-[12px] leading-[16px] font-bold tracking-[0.6px] uppercase text-landing-amber">
-              READY FOR YOUR FIRST LOG?
-            </p>
-            <h2 className="max-w-[576px] font-landing-display text-[32px] leading-[1.15] font-bold tracking-[-0.5px] text-primary sm:text-[40px] sm:leading-[46px]">
-              Your next favorite
-              <br />
-              corner table is waiting.
+        {/* Closing CTA Card */}
+        <section className="mx-auto mt-16 w-full max-w-[1160px] px-5 md:px-10">
+          <div className="flex w-full flex-col items-center gap-4 rounded-3xl border border-base-300 bg-accent-soft px-6 py-14 text-center shadow-soft sm:px-10 sm:py-16">
+            <SectionLabel as="p">Ready for your first log?</SectionLabel>
+            <h2 className="max-w-xl font-display text-[32px] leading-tight font-medium text-primary sm:text-[40px]">
+              Your next favorite corner table is waiting.
             </h2>
-            <p className="max-w-[448px] font-landing-sans text-[16px] leading-[24px] font-normal text-landing-body">
+            <p className="max-w-md text-[15px] leading-relaxed text-secondary sm:text-[16px]">
               Create a free café diary in seconds and keep every neighborhood gem, order, and tasting note in one warm
               place.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-[16px] pt-[8px]">
-              <Link
-                to={primaryCtaTo}
-                className="inline-flex items-center justify-center rounded-full bg-primary px-[24px] py-[12px] font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px] text-base-100 transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
-              >
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Button to={primaryCtaTo} shape="pill" className="px-6">
                 {primaryCtaLabel}
-              </Link>
-              <Link
-                to="/explore"
-                className="inline-flex items-center justify-center rounded-full border border-landing-border bg-surface px-[25px] py-[13px] font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px] text-landing-ink transition-colors hover:bg-base-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
-              >
+              </Button>
+              <Button to="/explore" variant="outline" shape="pill" className="px-6">
                 Open Explore map
-              </Link>
+              </Button>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="w-full border-t border-landing-border bg-base-100">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-col items-center justify-between gap-4 px-5 py-[31px] sm:flex-row sm:px-[32px]">
-          <div className="flex items-center gap-[7px]">
-            <span className="flex size-[22px] shrink-0 items-center justify-center overflow-hidden rounded-[4px] border border-landing-border p-px">
-              <img src={brewedMarkFooter} alt="" width={20} height={20} className="block shrink-0" />
+      <footer className="w-full border-t border-base-300 bg-base-100 px-5 py-6 text-[13px] text-secondary md:px-10">
+        <div className="mx-auto flex w-full max-w-[1160px] flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Logo className="text-base-content" />
+            <span aria-hidden="true" className="hidden text-base-300 sm:inline">
+              ·
             </span>
-            <p className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-body">
-              © 2026 Webiverse Labs. All rights reserved.
-            </p>
+            <p>© 2026 Webiverse Labs. All rights reserved.</p>
           </div>
-          <nav aria-label="Footer" className="flex items-center gap-[24px]">
-            <Link
-              to="/privacy"
-              className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-body transition-colors hover:text-landing-ink hover:underline"
-            >
+          <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-5">
+            <Link to="/privacy" className="transition-colors hover:text-base-content hover:underline">
               Privacy Policy
             </Link>
-            <Link
-              to="/terms"
-              className="font-landing-sans text-[14px] leading-[20px] font-normal text-landing-body transition-colors hover:text-landing-ink hover:underline"
-            >
+            <Link to="/terms" className="transition-colors hover:text-base-content hover:underline">
               Terms &amp; Conditions
             </Link>
           </nav>

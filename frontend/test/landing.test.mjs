@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { stat } from "node:fs/promises";
 import { after, afterEach, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
@@ -41,9 +40,10 @@ const { createServer } = await import("vite");
 const { default: react } = await import("@vitejs/plugin-react");
 
 let vite, root, container;
-let LandingPage, RequireAuth, AuthContext, ConfirmationProvider;
+let LandingPage, RequireAuth, AuthContext, ConfirmationProvider, api;
 
 const frontendRoot = fileURLToPath(new URL("../", import.meta.url));
+let apiCafes = [];
 
 before(async () => {
   vite = await createServer({
@@ -59,6 +59,15 @@ before(async () => {
   ({ default: RequireAuth } = await load("components/layout/RequireAuth.jsx"));
   ({ AuthContext } = await load("context/authContext.js"));
   ({ default: ConfirmationProvider } = await load("context/ConfirmationProvider.jsx"));
+  ({ default: api } = await load("lib/api.js"));
+
+  api.defaults.adapter = async (config) => ({
+    config,
+    data: { cafes: apiCafes },
+    status: 200,
+    statusText: "OK",
+    headers: {},
+  });
 });
 
 after(async () => {
@@ -67,6 +76,7 @@ after(async () => {
 });
 
 afterEach(async () => {
+  apiCafes = [];
   if (root) {
     await act(async () => root.unmount());
     root = null;
@@ -97,68 +107,61 @@ async function click(el) {
   });
 }
 
-test("LandingPage renders all sections, links, and non-empty local SVG assets", async () => {
+test("LandingPage renders Brewed-consistent sections, links, and live API cafés when available", async () => {
+  apiCafes = [
+    { id: "live-1", name: "The Roastery House", area: "Poblacion, Makati", rating: 4.5, visits: 245, tags: ["Roastery"] },
+  ];
   await renderApp(h(LandingPage));
 
   const text = container.textContent;
-  assert.match(text, /YOUR PERSONAL CAFÉ DIARY/);
+  assert.match(text, /Your personal café diary/i);
   assert.match(text, /Every cup deserves\s*to be remembered\./);
   assert.match(text, /Cafés worth the detour/);
+  assert.match(text, /The Roastery House/);
   assert.match(text, /Three steps to remember every cup/);
-  assert.match(text, /Your next favorite\s*corner table is waiting\./);
+  assert.match(text, /Publish Review/);
+  assert.match(text, /Personal Diary/);
+  assert.match(text, /Your next favorite corner table is waiting\./);
   assert.match(text, /© 2026 Webiverse Labs\. All rights reserved\./);
 
   const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-  assert.ok(hrefs.includes("/login"), "Expected Sign in link to /login");
+  assert.ok(hrefs.includes("/login"), "Expected Log In link to /login");
   assert.ok(hrefs.includes("/signup"), "Expected signup link to /signup");
   assert.ok(hrefs.includes("/explore"), "Expected Explore link to /explore");
+  assert.ok(hrefs.includes("/cafes/live-1"), "Expected live café card link to /cafes/live-1");
   assert.ok(hrefs.includes("/privacy"), "Expected Privacy Policy link to /privacy");
   assert.ok(hrefs.includes("/terms"), "Expected Terms & Conditions link to /terms");
-
-  const imgs = [...container.querySelectorAll("img")];
-  assert.ok(imgs.length >= 20, `Expected at least 20 static SVG img slots, got ${imgs.length}`);
-
-  const checkedPaths = new Set();
-  for (const img of imgs) {
-    const src = img.getAttribute("src") ?? "";
-    assert.ok(!src.includes("figma.com"), `Found temporary Figma URL in src: ${src}`);
-    assert.ok(src.startsWith("/src/assets/landing/") || src.startsWith("data:image/svg+xml"), `Unexpected asset src: ${src}`);
-    if (src.startsWith("/src/assets/landing/") && !checkedPaths.has(src)) {
-      checkedPaths.add(src);
-      const diskPath = fileURLToPath(new URL(`..${src}`, import.meta.url));
-      const info = await stat(diskPath);
-      assert.ok(info.size > 0, `Asset file is empty: ${diskPath}`);
-    }
-  }
 });
 
-test("LandingPage interactive controls: hero stack cycling, map pins, visit logger, saved trail, and search", async () => {
+test("LandingPage interactive controls: hero stack cycling, map pins, LogTypePicker, saved cafés, and search", async () => {
   await renderApp(h(LandingPage));
 
+  // Hero fanned stack cycling
   assert.equal(container.querySelector("article h2")?.textContent, "Solstice Coffee");
   const backLeftBtn = container.querySelector('button[aria-label="Bring Ssoluz Cafe & Studio visit log to front"]');
   await click(backLeftBtn);
   assert.equal(container.querySelector("article h2")?.textContent, "Ssoluz Cafe & Studio");
 
+  // Step 01 map pins
   const luciasPin = [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "Lucia's");
   await click(luciasPin);
-  assert.match(container.textContent, /4\.8 beans · 0\.9 km away/);
+  assert.match(container.textContent, /Noah's Square, Bagumbong · 0\.9 km away/);
 
-  const homeBrewBtn = [...container.querySelectorAll("button")].find((b) => b.textContent.includes("Home Brew"));
-  await click(homeBrewBtn);
-  assert.match(container.textContent, /HOME BREW BAR/);
-  assert.match(container.textContent, /₱150/);
+  // Step 02 real LogTypePicker toggle (Publish Review <-> Personal Diary)
+  const diaryRadio = [...container.querySelectorAll('button[role="radio"]')].find((b) =>
+    b.textContent.includes("Personal Diary"),
+  );
+  await click(diaryRadio);
+  assert.match(container.textContent, /Today · Private Diary/);
+  assert.match(container.textContent, /V60 Ethiopia/);
 
-  const cafeVisitBtn = [...container.querySelectorAll("button")].find((b) => b.textContent.includes("Café Visit"));
-  await click(cafeVisitBtn);
-  assert.match(container.textContent, /SOLSTICE COFFEE/);
-  assert.match(container.textContent, /₱540/);
-
+  // Step 03 saved cafés toggle
   assert.match(container.textContent, /9 cafés saved/);
   const trailBtn = container.querySelector('button[aria-label="Remove Solstice Coffee in saved trail"]');
   await click(trailBtn);
   assert.match(container.textContent, /8 cafés saved/);
 
+  // Inline search bar filters fallback curated cafés
   const searchInput = container.querySelector('input[type="search"]');
   const form = container.querySelector('form[role="search"]');
   const valueSetter = Object.getOwnPropertyDescriptor(browser.HTMLInputElement.prototype, "value").set;
@@ -187,9 +190,8 @@ test("Root / shows LandingPage immediately even while auth is loading or signed 
       ),
     );
 
-  // Even while auth is still loading, / renders the landing page immediately without a spinner
   await renderApp(buildRoutes({ user: undefined, loading: true }), { initialEntries: ["/"] });
-  assert.match(container.textContent, /YOUR PERSONAL CAFÉ DIARY/);
+  assert.match(container.textContent, /Your personal café diary/i);
   assert.ok(container.querySelector('a[href="/signup"]'));
 
   await act(async () => root.unmount());
@@ -197,9 +199,8 @@ test("Root / shows LandingPage immediately even while auth is loading or signed 
   container.remove();
   container = null;
 
-  // Signed-in users visiting / still see the landing page first, with a direct link to /home
   await renderApp(buildRoutes({ user: { id: "u1", role: "user" }, loading: false }), { initialEntries: ["/"] });
-  assert.match(container.textContent, /YOUR PERSONAL CAFÉ DIARY/);
+  assert.match(container.textContent, /Your personal café diary/i);
   assert.ok(container.querySelector('a[href="/home"]'));
 
   await act(async () => root.unmount());
@@ -207,7 +208,6 @@ test("Root / shows LandingPage immediately even while auth is loading or signed 
   container.remove();
   container = null;
 
-  // Logged-out visitors trying to access /home are redirected to /login
   await renderApp(buildRoutes({ user: null, loading: false }), { initialEntries: ["/home"] });
   assert.equal(container.querySelector('[data-testid="login"]')?.textContent, "Login Screen");
 });
