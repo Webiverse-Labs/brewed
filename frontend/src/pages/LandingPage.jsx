@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import LandingNavbar from "../components/landing/LandingNavbar.jsx";
 import HeroSection from "../components/landing/HeroSection.jsx";
 import AuthSection from "../components/landing/AuthSection.jsx";
@@ -12,11 +12,16 @@ import { FALLBACK_CURATED_CAFES } from "../components/landing/landingData.js";
 import { useAuth } from "../hooks/useAuth.js";
 import api from "../lib/api.js";
 
+const ADMIN_CLICKS = 5;
+const CLICK_GAP_MS = 1500;
+
 function LandingPage() {
   const { user } = useAuth() ?? {};
+  const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const authParam = searchParams.get("auth");
+  const logoClicks = useRef({ count: 0, last: 0 });
 
   const [activeNav, setActiveNav] = useState("discover");
   const [authFocusTick, setAuthFocusTick] = useState(0);
@@ -107,6 +112,18 @@ function LandingPage() {
     setActiveQuery("");
   };
 
+  // Hidden 5-click admin access trigger preserved on the footer wordmark.
+  const handleFooterLogoClick = () => {
+    const now = Date.now();
+    const c = logoClicks.current;
+    c.count = now - c.last < CLICK_GAP_MS ? c.count + 1 : 1;
+    c.last = now;
+    if (c.count === ADMIN_CLICKS) {
+      c.count = 0;
+      navigate("/admin/login");
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-base-100 text-base-content">
       <LandingNavbar activeNav={activeNav} onSelectNav={setActiveNav} onOpenAuth={openAuthSection} user={user} />
@@ -167,7 +184,9 @@ function LandingPage() {
       <footer className="w-full border-t border-base-300 bg-base-100 px-5 py-6 text-[13px] text-secondary md:px-10">
         <div className="mx-auto flex w-full max-w-[1160px] flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <Logo className="text-base-content" />
+            <div onClick={handleFooterLogoClick} className="touch-manipulation select-none">
+              <Logo className="text-base-content" />
+            </div>
             <span aria-hidden="true" className="hidden text-base-300 sm:inline">
               ·
             </span>

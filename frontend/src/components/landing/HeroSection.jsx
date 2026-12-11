@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight, Bookmark, MapPin, Search } from "lucide-react";
+import { Bookmark, MapPin, Search } from "lucide-react";
 import Avatar from "../ui/Avatar.jsx";
-import BeanRating from "../ui/BeanRating.jsx";
 import Button from "../ui/Button.jsx";
 import CoffeeBean from "../ui/CoffeeBean.jsx";
 import SectionLabel from "../ui/SectionLabel.jsx";
-import { HERO_BULLETS, HERO_VISIT_LOGS } from "./landingData.js";
+import { HERO_VISIT_LOGS } from "./landingData.js";
 import { cn } from "../../lib/cn.js";
 
 function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedIds, onToggleSave }) {
@@ -86,15 +84,6 @@ function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedId
             Find cafés
           </Button>
         </form>
-
-        <ul className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-1">
-          {HERO_BULLETS.map((text) => (
-            <li key={text} className="flex items-center gap-2 text-[14px] text-base-content">
-              <CoffeeBean size={13} className="shrink-0 text-primary" />
-              {text}
-            </li>
-          ))}
-        </ul>
       </div>
 
       {/* Right: Fanned Recent Visit Log Stack */}
@@ -112,12 +101,22 @@ function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedId
             )}
           >
             <div className="w-full">
-              <p className="text-xs font-medium tracking-[0.06em] text-secondary uppercase">{backLeftLog.shortDate}</p>
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center rounded-full border border-base-300/70 bg-surface/80 px-2.5 py-1"
+              >
+                <span className="h-1.5 w-10 rounded-full bg-primary/12" />
+              </span>
               <p className="mt-2 font-display text-[17px] leading-snug font-semibold text-primary">
                 {backLeftLog.shortName}
               </p>
-              <p className="mt-0.5 text-[13px] text-secondary">{backLeftLog.shortMeta}</p>
-              <BeanRating value={backLeftLog.rating} size={11} className="mt-2.5" />
+              <span
+                aria-hidden="true"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-base-300/70 bg-accent-soft/80 px-2.5 py-1.5"
+              >
+                <span className="h-1.5 w-12 rounded-full bg-primary/12" />
+                <span className="h-1.5 w-4 rounded-full bg-accent/25" />
+              </span>
             </div>
             <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-accent">
               {backLeftLog.highlightOrder}
@@ -136,12 +135,22 @@ function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedId
             )}
           >
             <div className="flex w-full flex-col items-end">
-              <p className="text-xs font-medium tracking-[0.06em] text-secondary uppercase">{backRightLog.shortDate}</p>
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center rounded-full border border-base-300/70 bg-surface/80 px-2.5 py-1"
+              >
+                <span className="h-1.5 w-10 rounded-full bg-primary/12" />
+              </span>
               <p className="mt-2 font-display text-[17px] leading-snug font-semibold text-primary">
                 {backRightLog.shortName}
               </p>
-              <p className="mt-0.5 text-[13px] text-secondary">{backRightLog.shortMeta}</p>
-              <BeanRating value={backRightLog.rating} size={11} className="mt-2.5" />
+              <span
+                aria-hidden="true"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-base-300/70 bg-accent-soft/80 px-2.5 py-1.5"
+              >
+                <span className="h-1.5 w-12 rounded-full bg-primary/12" />
+                <span className="h-1.5 w-4 rounded-full bg-accent/25" />
+              </span>
             </div>
             <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-secondary">
               {backRightLog.highlightOrder}
@@ -162,7 +171,12 @@ function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedId
               <span className="rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-accent uppercase">
                 Recent Visit Log
               </span>
-              <span className="text-xs text-secondary">{frontLog.timestamp}</span>
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center rounded-full border border-base-300/70 bg-base-200/85 px-3 py-1.5"
+              >
+                <span className="h-2 w-20 rounded-full bg-primary/12" />
+              </span>
             </div>
 
             {/* Café visual header matching PopularCafeCarousel's espresso roast fallback */}
@@ -202,9 +216,12 @@ function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedId
                 <h2 className="truncate font-display text-xl font-semibold text-primary">{frontLog.cafeName}</h2>
                 <p className="text-[13px] text-secondary">{frontLog.subtitle}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5 pt-1">
-                <BeanRating value={frontLog.rating} size={13} />
-                <span className="text-xs font-semibold tabular-nums text-primary">{frontLog.rating.toFixed(1)}</span>
+              <div
+                aria-hidden="true"
+                className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-base-300/70 bg-accent-soft/80 px-2.5 py-1.5"
+              >
+                <span className="h-2 w-14 rounded-full bg-primary/12" />
+                <span className="h-2 w-5 rounded-full bg-accent/25" />
               </div>
             </div>
 
@@ -215,29 +232,33 @@ function HeroSection({ searchInput, onSearchInputChange, onSearchSubmit, savedId
                   className="flex items-center gap-2 rounded-full bg-base-200 px-3 py-1 text-[13px] text-base-content"
                 >
                   <span>{order.name}</span>
-                  <BeanRating value={order.rating} size={10} />
+                  <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-primary/12" />
                 </li>
               ))}
             </ul>
 
-            <p className="rounded-box border border-base-300/80 bg-base-100 px-3.5 py-2.5 text-[14px] leading-relaxed text-base-content">
-              “{frontLog.note}”
-            </p>
+            <div
+              aria-hidden="true"
+              className="flex flex-col gap-2 rounded-box border border-base-300/80 bg-accent-soft/75 px-3.5 py-3"
+            >
+              <span className="h-2.5 w-11/12 rounded-full bg-primary/12" />
+              <span className="h-2.5 w-4/5 rounded-full bg-primary/10" />
+              <span className="h-2.5 w-3/5 rounded-full bg-primary/8" />
+            </div>
 
             <div className="flex items-center justify-between border-t border-base-300 pt-3">
               <div className="flex items-center gap-2.5">
                 <Avatar name={frontLog.authorName} size="sm" tone="accent" />
                 <div>
                   <p className="text-[13px] font-semibold text-primary">{frontLog.authorName}</p>
-                  <p className="text-xs text-secondary">{frontLog.authorMeta}</p>
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 inline-flex items-center rounded-full border border-base-300/60 bg-base-200/85 px-2.5 py-1"
+                  >
+                    <span className="h-1.5 w-16 rounded-full bg-primary/12" />
+                  </span>
                 </div>
               </div>
-              <Link
-                to={`/explore?q=${encodeURIComponent(frontLog.cafeName)}`}
-                className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                View café <ArrowUpRight size={14} />
-              </Link>
             </div>
           </article>
         </div>

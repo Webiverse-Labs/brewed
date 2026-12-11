@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { Bookmark, ChevronRight, MapPin } from "lucide-react";
-import BeanRating from "../ui/BeanRating.jsx";
 import Button from "../ui/Button.jsx";
 import CoffeeBean from "../ui/CoffeeBean.jsx";
 import SectionLabel from "../ui/SectionLabel.jsx";
@@ -117,17 +116,28 @@ function CuratedSection({ cafes, isLiveData, activeQuery, onClearQuery, savedIds
                       <MapPin size={13} className="shrink-0" aria-hidden="true" />
                       <span className="truncate">{cafe.area}</span>
                     </p>
+                    <div
+                      aria-hidden="true"
+                      className="mt-3 flex flex-col gap-1.5 rounded-xl border border-base-300/60 bg-base-200/80 px-3 py-2.5"
+                    >
+                      <span className="h-2 w-11/12 rounded-full bg-primary/12" />
+                      <span className="h-2 w-2/3 rounded-full bg-primary/10" />
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 border-t border-base-300 pt-2.5">
-                    <div className="flex items-center gap-1.5">
-                      <BeanRating value={cafe.rating} size={12} />
-                      <span className="text-xs font-medium tabular-nums text-secondary">
-                        {Number(cafe.rating ?? 0).toFixed(1)}
-                      </span>
-                    </div>
-                    <span className="truncate text-xs font-medium text-secondary">
-                      {cafe.signature ?? `${cafe.visits ?? 0} visits`}
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-base-300/70 bg-accent-soft/80 px-2.5 py-1.5"
+                    >
+                      <span className="h-2 w-12 rounded-full bg-primary/12" />
+                      <span className="h-2 w-4 rounded-full bg-accent/25" />
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-center rounded-full border border-base-300/60 bg-base-200/85 px-2.5 py-1.5"
+                    >
+                      <span className="h-2 w-12 rounded-full bg-primary/12" />
                     </span>
                   </div>
                 </div>

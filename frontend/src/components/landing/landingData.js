@@ -4,12 +4,6 @@ export const NAV_LINKS = [
   { id: "how-it-works", label: "How it works", href: "#how-it-works" },
 ];
 
-export const HERO_BULLETS = [
-  "Discover & rate cafés",
-  "Log every visit",
-  "Track your coffee history",
-];
-
 export const HERO_VISIT_LOGS = [
   {
     id: "solstice",

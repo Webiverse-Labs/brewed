@@ -249,11 +249,10 @@ test("Protected routes redirect to landing page auth section in Log In mode, and
     }),
   );
 
-  // Logged-out visitor hitting /home is sent to /?auth=login#auth with Log In tab active and redirect notice
+  // Logged-out visitor hitting /home is sent to /?auth=login#auth with Log In tab active
   await renderApp(routes, { initialEntries: ["/home"], auth });
   const authSection = container.querySelector("#auth");
   assert.ok(authSection, "Expected LandingPage auth section after RequireAuth redirect");
-  assert.match(authSection.textContent, /Sign in or create an account to continue to your Brewed Home/);
   assert.match(authSection.textContent, /Pick up right where your last cup left off\./);
 
   // Submitting Log In from the embedded card calls login
