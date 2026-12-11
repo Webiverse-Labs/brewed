@@ -159,9 +159,6 @@ function LandingPage() {
                   Create free account
                 </Button>
               )}
-              <Button to="/explore" variant="outline" shape="pill" className="px-6">
-                Open Explore map
-              </Button>
             </div>
           </div>
         </section>
