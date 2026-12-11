@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Bookmark, Globe, Lock, Map, Plus } from "lucide-react";
 import AuthFormCard from "../auth/AuthFormCard.jsx";
@@ -40,12 +40,19 @@ const routeLabel = (pathname) => {
   return "Brewed";
 };
 
-function AuthSection({ authMode, onAuthModeChange, user }) {
+function AuthSection({ authMode, onAuthModeChange, focusTick = 0, user }) {
   const navigate = useNavigate();
   const { state } = useLocation();
   const clicks = useRef({ count: 0, last: 0 });
+  const [arriving, setArriving] = useState(false);
   const isSignup = authMode === "signup";
   const pendingDestination = routeLabel(state?.from?.pathname);
+
+  useEffect(() => {
+    if (focusTick <= 0) return;
+    let frame = window.requestAnimationFrame(() => setArriving(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusTick]);
 
   // Preserves Brewed's hidden 5-click admin access trigger on the wordmark.
   const onLogoClick = () => {
@@ -167,7 +174,10 @@ function AuthSection({ authMode, onAuthModeChange, user }) {
 
         {/* Right embedded Sign Up / Log In card */}
         <div className="flex justify-center lg:col-span-6 lg:justify-end">
-          <div className="w-full max-w-[420px] rounded-3xl border border-base-300 bg-surface p-7 shadow-float">
+          <div
+            onAnimationEnd={() => setArriving(false)}
+            className={`w-full max-w-[420px] rounded-3xl border border-base-300 bg-surface p-7 shadow-float${arriving ? " auth-card-arrive" : ""}`}
+          >
             <AuthFormCard mode={authMode} onModeChange={onAuthModeChange} />
           </div>
         </div>

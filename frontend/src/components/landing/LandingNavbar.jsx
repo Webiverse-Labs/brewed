@@ -10,6 +10,7 @@ function LandingNavbar({ activeNav, onSelectNav, onOpenAuth, user }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
   const [pillBouncing, setPillBouncing] = useState(false);
+  const [pulsingAuth, setPulsingAuth] = useState(null);
   const navRef = useRef(null);
   const linkRefs = useRef({});
   const bounceTimer = useRef(null);
@@ -59,6 +60,8 @@ function LandingNavbar({ activeNav, onSelectNav, onOpenAuth, user }) {
   };
 
   const handleAuthAction = (mode) => {
+    setPulsingAuth(null);
+    window.requestAnimationFrame(() => setPulsingAuth(mode));
     setMobileOpen(false);
     onOpenAuth?.(mode);
   };
@@ -123,16 +126,24 @@ function LandingNavbar({ activeNav, onSelectNav, onOpenAuth, user }) {
               <button
                 type="button"
                 onClick={() => handleAuthAction("login")}
-                className="flex h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-base-content transition-[color,background-color,transform] duration-200 hover:bg-base-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none"
+                onAnimationEnd={() => setPulsingAuth((curr) => (curr === "login" ? null : curr))}
+                className={cn(
+                  "flex h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-base-content transition-[color,background-color,transform] duration-200 hover:bg-base-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none",
+                  pulsingAuth === "login" && "nav-btn-click",
+                )}
               >
                 Log In
               </button>
               <Button
                 type="button"
                 onClick={() => handleAuthAction("signup")}
+                onAnimationEnd={() => setPulsingAuth((curr) => (curr === "signup" ? null : curr))}
                 size="sm"
                 shape="pill"
-                className="px-4 transition-transform active:scale-95"
+                className={cn(
+                  "cursor-pointer px-4 transition-[color,background-color,transform] duration-200 active:scale-95 motion-reduce:transform-none",
+                  pulsingAuth === "signup" && "nav-btn-click",
+                )}
               >
                 Start your diary
               </Button>

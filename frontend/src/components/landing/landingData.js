@@ -1,7 +1,6 @@
 export const NAV_LINKS = [
   { id: "discover", label: "Discover", href: "#discover" },
   { id: "curated", label: "Cafés", href: "#curated" },
-  { id: "explore-map", label: "Explore Map", href: "#explore-map" },
   { id: "how-it-works", label: "How it works", href: "#how-it-works" },
 ];
 

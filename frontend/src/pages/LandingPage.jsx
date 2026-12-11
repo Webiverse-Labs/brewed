@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import LandingNavbar from "../components/landing/LandingNavbar.jsx";
 import HeroSection from "../components/landing/HeroSection.jsx";
@@ -19,6 +19,8 @@ function LandingPage() {
   const authParam = searchParams.get("auth");
 
   const [activeNav, setActiveNav] = useState("discover");
+  const [authFocusTick, setAuthFocusTick] = useState(0);
+  const didScrollOnEntry = useRef(false);
   const authMode =
     authParam === "login" || authParam === "signup"
       ? authParam
@@ -32,10 +34,14 @@ function LandingPage() {
     () => new Set(FALLBACK_CURATED_CAFES.filter((cafe) => cafe.defaultSaved).map((cafe) => cafe.id)),
   );
 
-  // Smoothly scroll to the embedded auth section whenever the visitor arrives targeting #auth or with ?auth=...
+  // Smoothly scroll to the embedded auth section once on external arrivals targeting #auth or ?auth=...
   useEffect(() => {
+    if (didScrollOnEntry.current) return;
     if (location.hash === "#auth" || authParam === "login" || authParam === "signup") {
-      document.getElementById("auth")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      didScrollOnEntry.current = true;
+      window.requestAnimationFrame(() => {
+        document.getElementById("auth")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     }
   }, [location.hash, authParam]);
 
@@ -59,15 +65,20 @@ function LandingPage() {
     (nextMode) => {
       const next = new URLSearchParams(searchParams);
       next.set("auth", nextMode);
-      setSearchParams(next, { replace: true });
+      // preventScrollReset keeps React Router's ScrollRestoration from snapping back to top during smooth scroll.
+      setSearchParams(next, { replace: true, preventScrollReset: true });
     },
     [searchParams, setSearchParams],
   );
 
   const openAuthSection = useCallback(
     (mode) => {
+      didScrollOnEntry.current = true;
       handleAuthModeChange(mode);
-      document.getElementById("auth")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setAuthFocusTick((tick) => tick + 1);
+      window.requestAnimationFrame(() => {
+        document.getElementById("auth")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     },
     [handleAuthModeChange],
   );
@@ -109,7 +120,12 @@ function LandingPage() {
           onToggleSave={toggleSave}
         />
 
-        <AuthSection authMode={authMode} onAuthModeChange={handleAuthModeChange} user={user} />
+        <AuthSection
+          authMode={authMode}
+          onAuthModeChange={handleAuthModeChange}
+          focusTick={authFocusTick}
+          user={user}
+        />
 
         <CuratedSection
           cafes={displayedCafes}
