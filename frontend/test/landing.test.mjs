@@ -138,7 +138,7 @@ test("LandingPage embeds Sign Up / Log In directly below the hero and renders li
   assert.match(text, /Your personal café diary/i);
   assert.match(text, /Every cup deserves\s*to be remembered\./);
   assert.match(text, /Create your free café diary in seconds\./);
-  assert.match(text, /Cafés worth the detour/);
+  assert.match(text, /Popular Cafés/);
   assert.match(text, /The Roastery House/);
   assert.match(text, /Three steps to remember every cup/);
   assert.match(text, /Publish Review/);
@@ -147,7 +147,6 @@ test("LandingPage embeds Sign Up / Log In directly below the hero and renders li
   assert.match(text, /© 2026 Webiverse Labs\. All rights reserved\./);
 
   const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-  assert.ok(hrefs.includes("/explore"), "Expected Explore link to /explore");
   assert.ok(hrefs.includes("/cafes/live-1"), "Expected live café card link to /cafes/live-1");
   assert.ok(hrefs.includes("/privacy"), "Expected Privacy Policy link to /privacy");
   assert.ok(hrefs.includes("/terms"), "Expected Terms & Conditions link to /terms");
@@ -222,7 +221,7 @@ test("LandingPage interactive controls: navbar, embedded auth switch, hero stack
   await act(async () => {
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
-  assert.match(container.textContent, /Showing 1 curated match for “Francisco”/);
+  assert.match(container.textContent, /Showing 1 popular match for “Francisco”/);
 });
 
 test("Protected routes redirect to landing page auth section in Log In mode, and signing in continues to destination", async () => {

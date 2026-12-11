@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Bookmark, ChevronRight, MapPin } from "lucide-react";
+import { Bookmark, MapPin } from "lucide-react";
+import BeanRating from "../ui/BeanRating.jsx";
 import Button from "../ui/Button.jsx";
 import CoffeeBean from "../ui/CoffeeBean.jsx";
 import SectionLabel from "../ui/SectionLabel.jsx";
@@ -21,26 +22,17 @@ function CuratedSection({ cafes, isLiveData, activeQuery, onClearQuery, savedIds
       id="curated"
       className="mx-auto flex w-full max-w-[1160px] scroll-mt-24 flex-col gap-7 border-t border-base-300 px-5 py-16 md:px-10"
     >
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-1.5">
-          <SectionLabel as="p">Curated in your neighborhood</SectionLabel>
-          <h2 className="font-display text-[30px] leading-tight font-medium text-primary sm:text-[36px]">
-            Cafés worth the detour
-          </h2>
-        </div>
-
-        <Link
-          to={normalized ? `/explore?q=${encodeURIComponent(activeQuery.trim())}` : "/explore"}
-          className="inline-flex items-center gap-0.5 text-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Explore all cafés <ChevronRight size={15} />
-        </Link>
+      <div className="flex flex-col gap-1.5">
+        <SectionLabel as="p">Most visited on Brewed</SectionLabel>
+        <h2 className="font-display text-[30px] leading-tight font-medium text-primary sm:text-[36px]">
+          Popular Cafés
+        </h2>
       </div>
 
       {normalized && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-box border border-base-300 bg-accent-soft px-4 py-3 text-sm text-base-content">
           <p>
-            Showing {visibleCafes.length} curated {visibleCafes.length === 1 ? "match" : "matches"} for{" "}
+            Showing {visibleCafes.length} popular {visibleCafes.length === 1 ? "match" : "matches"} for{" "}
             <span className="font-semibold">“{activeQuery.trim()}”</span>
           </p>
           <div className="flex items-center gap-4">
@@ -116,28 +108,22 @@ function CuratedSection({ cafes, isLiveData, activeQuery, onClearQuery, savedIds
                       <MapPin size={13} className="shrink-0" aria-hidden="true" />
                       <span className="truncate">{cafe.area}</span>
                     </p>
-                    <div
-                      aria-hidden="true"
-                      className="mt-3 flex flex-col gap-1.5 rounded-xl border border-base-300/60 bg-base-200/80 px-3 py-2.5"
-                    >
-                      <span className="h-2 w-11/12 rounded-full bg-primary/12" />
-                      <span className="h-2 w-2/3 rounded-full bg-primary/10" />
-                    </div>
+                    {cafe.description && (
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-secondary">
+                        {cafe.description}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between gap-2 border-t border-base-300 pt-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-base-300/70 bg-accent-soft/80 px-2.5 py-1.5"
-                    >
-                      <span className="h-2 w-12 rounded-full bg-primary/12" />
-                      <span className="h-2 w-4 rounded-full bg-accent/25" />
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex items-center rounded-full border border-base-300/60 bg-base-200/85 px-2.5 py-1.5"
-                    >
-                      <span className="h-2 w-12 rounded-full bg-primary/12" />
+                    <div className="flex items-center gap-1.5">
+                      <BeanRating value={cafe.rating} size={12} />
+                      <span className="text-xs font-medium tabular-nums text-secondary">
+                        {Number(cafe.rating ?? 0).toFixed(1)}
+                      </span>
+                    </div>
+                    <span className="truncate text-xs font-medium text-secondary">
+                      {cafe.signature ?? `${cafe.visits ?? 0} ${cafe.visits === 1 ? "visit" : "visits"}`}
                     </span>
                   </div>
                 </div>
