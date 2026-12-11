@@ -263,8 +263,14 @@ test("Protected routes redirect to landing page auth section in Log In mode, and
   assert.deepEqual(logins, [{ email: "ada@example.com", password: "secret123" }]);
 });
 
-test("Root / shows LandingPage immediately even while auth is loading, and shows welcome-back shortcut when signed in", async () => {
-  const routes = h(Routes, null, h(Route, { path: "/", element: h(LandingPage) }));
+test("Root / shows LandingPage when logged out or loading, and redirects signed-in users to /home or /admin", async () => {
+  const routes = h(
+    Routes,
+    null,
+    h(Route, { path: "/", element: h(LandingPage) }),
+    h(Route, { path: "/home", element: h("div", { "data-testid": "home" }, "Signed-in Home") }),
+    h(Route, { path: "/admin", element: h("div", { "data-testid": "admin" }, "Admin Dashboard") }),
+  );
 
   await renderApp(routes, { initialEntries: ["/"], auth: { ...guestAuth, user: undefined, loading: true } });
   assert.match(container.textContent, /Your personal café diary/i);
@@ -279,7 +285,17 @@ test("Root / shows LandingPage immediately even while auth is loading, and shows
     initialEntries: ["/"],
     auth: { ...guestAuth, user: { id: "u1", name: "Margot Chen", role: "user" }, loading: false },
   });
-  assert.match(container.textContent, /Welcome back, Margot\./);
-  assert.equal(container.querySelector("#auth form"), null, "Signed-in users should see quick actions instead of login form");
-  assert.ok(container.querySelector('#auth a[href="/home"]'));
+  assert.equal(container.querySelector('[data-testid="home"]')?.textContent, "Signed-in Home");
+  assert.equal(container.querySelector("#auth"), null);
+
+  await act(async () => root.unmount());
+  root = null;
+  container.remove();
+  container = null;
+
+  await renderApp(routes, {
+    initialEntries: ["/"],
+    auth: { ...guestAuth, user: { id: "a1", name: "Admin", role: "admin" }, loading: false },
+  });
+  assert.equal(container.querySelector('[data-testid="admin"]')?.textContent, "Admin Dashboard");
 });

@@ -6,7 +6,7 @@ import Button from "../ui/Button.jsx";
 import { NAV_LINKS } from "./landingData.js";
 import { cn } from "../../lib/cn.js";
 
-function LandingNavbar({ activeNav, onSelectNav, onOpenAuth, user }) {
+function LandingNavbar({ activeNav, onSelectNav, onOpenAuth }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
   const [pillBouncing, setPillBouncing] = useState(false);
@@ -14,9 +14,6 @@ function LandingNavbar({ activeNav, onSelectNav, onOpenAuth, user }) {
   const navRef = useRef(null);
   const linkRefs = useRef({});
   const bounceTimer = useRef(null);
-
-  const appPath = user?.role === "admin" ? "/admin" : "/home";
-  const appLabel = user?.role === "admin" ? "Admin Panel" : "Go to Home";
 
   const measurePill = useCallback(() => {
     const activeEl = linkRefs.current[activeNav];
@@ -117,38 +114,30 @@ function LandingNavbar({ activeNav, onSelectNav, onOpenAuth, user }) {
         </nav>
 
         <div className="hidden items-center gap-2 sm:flex">
-          {user ? (
-            <Button to={appPath} size="sm" shape="pill" className="px-4 transition-transform active:scale-95">
-              {appLabel}
-            </Button>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => handleAuthAction("login")}
-                onAnimationEnd={() => setPulsingAuth((curr) => (curr === "login" ? null : curr))}
-                className={cn(
-                  "flex h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-base-content transition-[color,background-color,transform] duration-200 hover:bg-base-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none",
-                  pulsingAuth === "login" && "nav-btn-click",
-                )}
-              >
-                Log In
-              </button>
-              <Button
-                type="button"
-                onClick={() => handleAuthAction("signup")}
-                onAnimationEnd={() => setPulsingAuth((curr) => (curr === "signup" ? null : curr))}
-                size="sm"
-                shape="pill"
-                className={cn(
-                  "cursor-pointer px-4 transition-[color,background-color,transform] duration-200 active:scale-95 motion-reduce:transform-none",
-                  pulsingAuth === "signup" && "nav-btn-click",
-                )}
-              >
-                Start your diary
-              </Button>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={() => handleAuthAction("login")}
+            onAnimationEnd={() => setPulsingAuth((curr) => (curr === "login" ? null : curr))}
+            className={cn(
+              "flex h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-base-content transition-[color,background-color,transform] duration-200 hover:bg-base-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none",
+              pulsingAuth === "login" && "nav-btn-click",
+            )}
+          >
+            Log In
+          </button>
+          <Button
+            type="button"
+            onClick={() => handleAuthAction("signup")}
+            onAnimationEnd={() => setPulsingAuth((curr) => (curr === "signup" ? null : curr))}
+            size="sm"
+            shape="pill"
+            className={cn(
+              "cursor-pointer px-4 transition-[color,background-color,transform] duration-200 active:scale-95 motion-reduce:transform-none",
+              pulsingAuth === "signup" && "nav-btn-click",
+            )}
+          >
+            Start your diary
+          </Button>
         </div>
 
         <button
@@ -181,20 +170,12 @@ function LandingNavbar({ activeNav, onSelectNav, onOpenAuth, user }) {
             ))}
           </nav>
           <div className="mt-3 flex items-center gap-2 border-t border-base-300 pt-3">
-            {user ? (
-              <Button to={appPath} shape="pill" block>
-                {appLabel}
-              </Button>
-            ) : (
-              <>
-                <Button type="button" onClick={() => handleAuthAction("login")} variant="outline" shape="pill" block>
-                  Log In
-                </Button>
-                <Button type="button" onClick={() => handleAuthAction("signup")} shape="pill" block>
-                  Start your diary
-                </Button>
-              </>
-            )}
+            <Button type="button" onClick={() => handleAuthAction("login")} variant="outline" shape="pill" block>
+              Log In
+            </Button>
+            <Button type="button" onClick={() => handleAuthAction("signup")} shape="pill" block>
+              Start your diary
+            </Button>
           </div>
         </div>
       )}

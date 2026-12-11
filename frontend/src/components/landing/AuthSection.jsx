@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-import { Map, Plus } from "lucide-react";
 import AuthFormCard from "../auth/AuthFormCard.jsx";
-import Button from "../ui/Button.jsx";
 import CoffeeBean from "../ui/CoffeeBean.jsx";
 import SectionLabel from "../ui/SectionLabel.jsx";
 
-function AuthSection({ authMode, onAuthModeChange, focusTick = 0, user }) {
+function AuthSection({ authMode, onAuthModeChange, focusTick = 0 }) {
   const [arriving, setArriving] = useState(false);
   const isSignup = authMode === "signup";
 
@@ -14,51 +12,6 @@ function AuthSection({ authMode, onAuthModeChange, focusTick = 0, user }) {
     const frame = window.requestAnimationFrame(() => setArriving(true));
     return () => window.cancelAnimationFrame(frame);
   }, [focusTick]);
-
-  if (user) {
-    const firstName = user.name?.split(" ")[0] || "back";
-    const isAdmin = user.role === "admin";
-    return (
-      <section
-        id="auth"
-        aria-label="Account shortcut"
-        className="mx-auto w-full max-w-[1160px] scroll-mt-24 border-t border-base-300 px-5 py-14 md:px-10"
-      >
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-base-300 bg-surface p-7 shadow-soft md:flex-row md:items-center md:p-8">
-          <div className="flex flex-col gap-1.5">
-            <SectionLabel as="p">Signed in</SectionLabel>
-            <h2 className="font-display text-[28px] leading-tight font-medium text-primary sm:text-[32px]">
-              Welcome back, {firstName}.
-            </h2>
-            <p className="text-[15px] text-secondary">
-              {isAdmin
-                ? "Your administrator session is active. Jump straight into the Brewed admin dashboard."
-                : "Your café diary is ready. Continue discovering spots, exploring the map, or logging your latest cup."}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {isAdmin ? (
-              <Button to="/admin" shape="pill" className="px-6">
-                Open Admin Panel
-              </Button>
-            ) : (
-              <>
-                <Button to="/home" shape="pill" className="px-6">
-                  Go to Home
-                </Button>
-                <Button to="/explore" variant="outline" shape="pill">
-                  <Map size={15} /> Explore
-                </Button>
-                <Button to="/log" variant="outline" shape="pill">
-                  <Plus size={15} /> Log a Visit
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section

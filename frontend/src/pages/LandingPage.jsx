@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import LandingNavbar from "../components/landing/LandingNavbar.jsx";
 import HeroSection from "../components/landing/HeroSection.jsx";
 import AuthSection from "../components/landing/AuthSection.jsx";
@@ -88,9 +88,12 @@ function LandingPage() {
     [handleAuthModeChange],
   );
 
-  const appPath = user?.role === "admin" ? "/admin" : "/home";
-  const appLabel = user?.role === "admin" ? "Open Admin Panel" : "Go to Home";
   const displayedCafes = liveCafes ?? FALLBACK_CURATED_CAFES;
+
+  // Logged-in users go straight to their home (or admin dashboard); logged-out visitors see the landing page immediately.
+  if (user) {
+    return <Navigate to={user.role === "admin" ? "/admin" : "/home"} replace />;
+  }
 
   const toggleSave = (id) => {
     setSavedIds((prev) => {
@@ -126,7 +129,7 @@ function LandingPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-base-100 text-base-content">
-      <LandingNavbar activeNav={activeNav} onSelectNav={setActiveNav} onOpenAuth={openAuthSection} user={user} />
+      <LandingNavbar activeNav={activeNav} onSelectNav={setActiveNav} onOpenAuth={openAuthSection} />
 
       <main className="flex flex-1 flex-col items-center pb-16 md:pb-20">
         <HeroSection
@@ -141,7 +144,6 @@ function LandingPage() {
           authMode={authMode}
           onAuthModeChange={handleAuthModeChange}
           focusTick={authFocusTick}
-          user={user}
         />
 
         <CuratedSection
@@ -167,15 +169,9 @@ function LandingPage() {
               place.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              {user ? (
-                <Button to={appPath} shape="pill" className="px-6">
-                  {appLabel}
-                </Button>
-              ) : (
-                <Button type="button" onClick={() => openAuthSection("signup")} shape="pill" className="px-6">
-                  Create free account
-                </Button>
-              )}
+              <Button type="button" onClick={() => openAuthSection("signup")} shape="pill" className="px-6">
+                Create free account
+              </Button>
             </div>
           </div>
         </section>
