@@ -110,9 +110,50 @@
   from { opacity: 0; transform: scale(1.04); }
   to { opacity: 1; transform: scale(1); }
 }
+@keyframes nav-menu-enter {
+  from { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-card-from-left {
+  0% { opacity: 0.72; transform: translate3d(-78px, 18px, 0) rotate(-6deg) scale(0.91); }
+  65% { opacity: 1; transform: translate3d(4px, -3px, 0) rotate(0.6deg) scale(1.01); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+@keyframes hero-card-from-right {
+  0% { opacity: 0.72; transform: translate3d(78px, 18px, 0) rotate(6deg) scale(0.91); }
+  65% { opacity: 1; transform: translate3d(-4px, -3px, 0) rotate(-0.6deg) scale(1.01); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+@keyframes hero-card-back-left {
+  0% { opacity: 0.65; transform: translate3d(44px, -10px, 0) rotate(0deg) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-6deg) scale(1); }
+}
+@keyframes hero-card-back-right {
+  0% { opacity: 0.65; transform: translate3d(-44px, -10px, 0) rotate(0deg) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(6deg) scale(1); }
+}
+@keyframes bookmark-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
 .page-enter { animation: page-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .cafe-banner-enter { animation: cafe-banner-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .cafe-banner-photo-enter { animation: cafe-banner-photo-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.nav-menu-enter { animation: nav-menu-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-card-from-left { animation: hero-card-from-left 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-card-from-right { animation: hero-card-from-right 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-card-back-left { animation: hero-card-back-left 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-card-back-right { animation: hero-card-back-right 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.bookmark-pop { animation: bookmark-pop 280ms cubic-bezier(0.22, 1, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) {
-  .page-enter, .cafe-banner-enter, .cafe-banner-photo-enter { animation: none; }
+  .page-enter,
+  .cafe-banner-enter,
+  .cafe-banner-photo-enter,
+  .nav-menu-enter,
+  .hero-card-from-left,
+  .hero-card-from-right,
+  .hero-card-back-left,
+  .hero-card-back-right,
+  .bookmark-pop { animation: none; }
 }

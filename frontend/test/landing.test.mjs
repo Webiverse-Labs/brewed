@@ -136,11 +136,33 @@ test("LandingPage renders Brewed-consistent sections, links, and live API cafés
 test("LandingPage interactive controls: hero stack cycling, map pins, LogTypePicker, saved cafés, and search", async () => {
   await renderApp(h(LandingPage));
 
-  // Hero fanned stack cycling
+  // Navbar click updates active location state
+  const howItWorksLink = [...container.querySelectorAll('nav[aria-label="Primary"] a')].find(
+    (a) => a.textContent.trim() === "How it works",
+  );
+  await click(howItWorksLink);
+  assert.equal(howItWorksLink.getAttribute("aria-current"), "location");
+
+  // Hero fanned stack cycling with directional animations
   assert.equal(container.querySelector("article h2")?.textContent, "Solstice Coffee");
+  assert.equal(container.querySelector("article")?.getAttribute("data-animation"), "idle");
+
+  // Clicking back-left card triggers left entrance animation
   const backLeftBtn = container.querySelector('button[aria-label="Bring Ssoluz Cafe & Studio visit log to front"]');
   await click(backLeftBtn);
   assert.equal(container.querySelector("article h2")?.textContent, "Ssoluz Cafe & Studio");
+  assert.equal(container.querySelector("article")?.getAttribute("data-animation"), "hero-card-from-left");
+
+  // Clicking front card itself cycles to the next card with right entrance animation
+  await click(container.querySelector("article"));
+  assert.equal(container.querySelector("article h2")?.textContent, "Solstice Coffee");
+  assert.equal(container.querySelector("article")?.getAttribute("data-animation"), "hero-card-from-right");
+
+  // Clicking Bookmark button inside front card toggles saved state without cycling the card
+  const heroBookmark = container.querySelector('button[aria-label="Remove bookmark for Solstice Coffee"]');
+  await click(heroBookmark);
+  assert.equal(container.querySelector("article h2")?.textContent, "Solstice Coffee");
+  assert.ok(container.querySelector('button[aria-label="Bookmark Solstice Coffee"]'));
 
   // Step 01 map pins
   const luciasPin = [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "Lucia's");
