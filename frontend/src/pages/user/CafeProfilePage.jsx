@@ -28,7 +28,7 @@ function CafeProfilePage() {
 
   const reviews = logsRequest.data?.logs ?? [];
   // "default" means the page was opened directly, so there is no in-app history to go back to.
-  const goBack = () => (location.key === "default" ? navigate("/") : navigate(-1));
+  const goBack = () => (location.key === "default" ? navigate("/home") : navigate(-1));
 
   return (
     <div className="page-enter">

@@ -5,8 +5,10 @@ import brewedMarkNav from "../../assets/landing/brewed-mark-nav.svg";
 import { NAV_LINKS } from "./landingData.js";
 import { cn } from "../../lib/cn.js";
 
-function LandingNavbar({ activeNav, onSelectNav }) {
+function LandingNavbar({ activeNav, onSelectNav, user }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const appPath = user?.role === "admin" ? "/admin" : "/home";
+  const appLabel = user?.role === "admin" ? "Admin Panel" : "Go to Home";
 
   const handleNavClick = (id) => {
     onSelectNav(id);
@@ -52,18 +54,29 @@ function LandingNavbar({ activeNav, onSelectNav }) {
         </nav>
 
         <div className="hidden items-center gap-[16px] sm:flex">
-          <Link
-            to="/login"
-            className="font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px] whitespace-nowrap text-landing-body transition-colors hover:text-landing-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/signup"
-            className="inline-flex items-center justify-center rounded-full bg-primary px-[20px] py-[8px] font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px] whitespace-nowrap text-base-100 transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
-          >
-            Start your diary
-          </Link>
+          {user ? (
+            <Link
+              to={appPath}
+              className="inline-flex items-center justify-center rounded-full bg-primary px-[20px] py-[8px] font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px] whitespace-nowrap text-base-100 transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
+            >
+              {appLabel}
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px] whitespace-nowrap text-landing-body transition-colors hover:text-landing-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/signup"
+                className="inline-flex items-center justify-center rounded-full bg-primary px-[20px] py-[8px] font-landing-sans text-[14px] leading-[20px] font-bold tracking-[0.25px] whitespace-nowrap text-base-100 transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-amber"
+              >
+                Start your diary
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -98,18 +111,29 @@ function LandingNavbar({ activeNav, onSelectNav }) {
             })}
           </nav>
           <div className="mt-3 flex items-center gap-3 border-t border-landing-border pt-3">
-            <Link
-              to="/login"
-              className="flex-1 rounded-full border border-landing-border py-2 text-center font-landing-sans text-[14px] font-bold text-landing-ink"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/signup"
-              className="flex-1 rounded-full bg-primary py-2 text-center font-landing-sans text-[14px] font-bold text-base-100"
-            >
-              Start your diary
-            </Link>
+            {user ? (
+              <Link
+                to={appPath}
+                className="flex-1 rounded-full bg-primary py-2 text-center font-landing-sans text-[14px] font-bold text-base-100"
+              >
+                {appLabel}
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="flex-1 rounded-full border border-landing-border py-2 text-center font-landing-sans text-[14px] font-bold text-landing-ink"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="flex-1 rounded-full bg-primary py-2 text-center font-landing-sans text-[14px] font-bold text-base-100"
+                >
+                  Start your diary
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

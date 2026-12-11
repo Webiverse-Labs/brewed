@@ -31,7 +31,7 @@ function ResetPasswordPage() {
       }
       setUser(data.user);
       toast.success("Password updated. You're logged in.");
-      navigate(data.user.role === "admin" ? "/admin" : "/", { replace: true });
+      navigate(data.user.role === "admin" ? "/admin" : "/home", { replace: true });
     } catch (err) {
       const message = errorMessage(err);
       // a bad or expired link can't be retried; a too-short password can

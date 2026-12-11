@@ -7,7 +7,7 @@ function GuestOnly({ children }) {
   const { user, loading } = useAuth();
 
   if (loading) return <Loader fullScreen />;
-  if (user) return <Navigate to={user.role === "admin" ? "/admin" : "/"} replace />;
+  if (user) return <Navigate to={user.role === "admin" ? "/admin" : "/home"} replace />;
   return children;
 }
 

@@ -21,7 +21,7 @@ function MobileTabBar({ hasUnread }) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-base-300 bg-base-100/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <div className="grid h-16 grid-cols-5">
-        <NavLink to="/" end className={linkClass}>
+        <NavLink to="/home" end className={linkClass}>
           <House size={20} /> Home
         </NavLink>
         <NavLink to="/explore" className={linkClass}>

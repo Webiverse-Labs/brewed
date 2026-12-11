@@ -953,7 +953,7 @@ for (const admin of [true, false]) {
       return h(React.Fragment, null, h(Routes, null,
         h(Route, { path: "/reset-password", element: h(ResetPasswordPage) }),
         h(Route, { path: "/admin/login", element: h("p", null, "Admin Access login") }),
-        h(Route, { path: "/", element: h("p", null, "User home") }),
+        h(Route, { path: "/home", element: h("p", null, "User home") }),
       ), h(Toaster));
     }
     respond = () => admin

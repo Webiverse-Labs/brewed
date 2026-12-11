@@ -1,10 +1,10 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import RootLayout from "./components/layout/RootLayout.jsx";
 import AuthLayout from "./components/layout/AuthLayout.jsx";
+import UserLayout from "./components/layout/UserLayout.jsx";
 import AdminLayout from "./components/layout/AdminLayout.jsx";
 import GuestOnly from "./components/layout/GuestOnly.jsx";
 import RequireAuth from "./components/layout/RequireAuth.jsx";
-import UserShell from "./components/layout/UserShell.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
 import AuthPage from "./pages/auth/AuthPage.jsx";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage.jsx";
@@ -40,7 +40,8 @@ export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
-      { path: "/landing", element: <LandingPage /> },
+      { path: "/", element: <LandingPage /> },
+      { path: "/landing", element: <Navigate to="/" replace /> },
       { path: "/privacy", element: <PolicyPage type="privacy" /> },
       { path: "/terms", element: <PolicyPage type="terms" /> },
       {
@@ -67,9 +68,13 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: <UserShell />,
+        element: (
+          <RequireAuth>
+            <UserLayout />
+          </RequireAuth>
+        ),
         children: [
-          { path: "/", element: <HomePage /> },
+          { path: "/home", element: <HomePage /> },
           { path: "/explore", lazy: async () => ({ Component: (await import("./pages/user/ExplorePage.jsx")).default }) },
           { path: "/cafes/:id", element: <CafeProfilePage /> },
           { path: "/browse/:section", element: <CafeSectionPage /> },

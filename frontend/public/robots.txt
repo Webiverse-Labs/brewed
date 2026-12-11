@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Allow: /privacy
+Allow: /terms
+Disallow: /admin
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /change-email
+Disallow: /home
+Disallow: /explore
+Disallow: /log
+Disallow: /notifications
+Disallow: /profile
+Disallow: /settings

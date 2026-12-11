@@ -10,7 +10,7 @@ function RequireAuth({ admin = false, children }) {
 
   if (loading) return <Loader fullScreen />;
   if (!user) return <Navigate to={admin ? "/admin/login" : "/login"} replace state={{ from: location }} />;
-  if (admin && user.role !== "admin") return <Navigate to="/" replace />;
+  if (admin && user.role !== "admin") return <Navigate to="/home" replace />;
   if (!admin && user.role === "admin") return <Navigate to="/admin" replace />;
   return children;
 }

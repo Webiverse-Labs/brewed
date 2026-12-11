@@ -17,10 +17,10 @@ function UserNavbar({ hasUnread }) {
         aria-label="Main"
         className="flex h-[54px] items-center gap-1 rounded-full border border-base-300 bg-base-100/90 px-2.5 shadow-soft backdrop-blur"
       >
-        <Link to="/" className="mr-2 rounded-full px-3 focus-visible:outline-2 focus-visible:outline-accent" aria-label="Brewed home">
+        <Link to="/home" className="mr-2 rounded-full px-3 focus-visible:outline-2 focus-visible:outline-accent" aria-label="Brewed home">
           <Logo />
         </Link>
-        <NavLink to="/" end className={linkClass}>
+        <NavLink to="/home" end className={linkClass}>
           <House size={15} /> Home
         </NavLink>
         <NavLink to="/explore" className={linkClass}>

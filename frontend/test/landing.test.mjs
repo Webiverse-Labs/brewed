@@ -41,7 +41,7 @@ const { createServer } = await import("vite");
 const { default: react } = await import("@vitejs/plugin-react");
 
 let vite, root, container;
-let LandingPage, UserShell, AuthContext, ConfirmationProvider;
+let LandingPage, RequireAuth, AuthContext, ConfirmationProvider;
 
 const frontendRoot = fileURLToPath(new URL("../", import.meta.url));
 
@@ -56,7 +56,7 @@ before(async () => {
   });
   const load = (path) => vite.ssrLoadModule(`/src/${path}`);
   ({ default: LandingPage } = await load("pages/LandingPage.jsx"));
-  ({ default: UserShell } = await load("components/layout/UserShell.jsx"));
+  ({ default: RequireAuth } = await load("components/layout/RequireAuth.jsx"));
   ({ AuthContext } = await load("context/authContext.js"));
   ({ default: ConfirmationProvider } = await load("context/ConfirmationProvider.jsx"));
 });
@@ -135,18 +135,15 @@ test("LandingPage renders all sections, links, and non-empty local SVG assets", 
 test("LandingPage interactive controls: hero stack cycling, map pins, visit logger, saved trail, and search", async () => {
   await renderApp(h(LandingPage));
 
-  // Hero fanned stack: default front card is Solstice Coffee
   assert.equal(container.querySelector("article h2")?.textContent, "Solstice Coffee");
   const backLeftBtn = container.querySelector('button[aria-label="Bring Ssoluz Cafe & Studio visit log to front"]');
   await click(backLeftBtn);
   assert.equal(container.querySelector("article h2")?.textContent, "Ssoluz Cafe & Studio");
 
-  // Step 01 map pins: clicking Lucia's updates the preview card
   const luciasPin = [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "Lucia's");
   await click(luciasPin);
   assert.match(container.textContent, /4\.8 beans · 0\.9 km away/);
 
-  // Step 02 visit logger: clicking Home Brew updates the thermal receipt
   const homeBrewBtn = [...container.querySelectorAll("button")].find((b) => b.textContent.includes("Home Brew"));
   await click(homeBrewBtn);
   assert.match(container.textContent, /HOME BREW BAR/);
@@ -157,13 +154,11 @@ test("LandingPage interactive controls: hero stack cycling, map pins, visit logg
   assert.match(container.textContent, /SOLSTICE COFFEE/);
   assert.match(container.textContent, /₱540/);
 
-  // Step 03 saved trail: toggling a bookmark decrements the saved count from 9 to 8
   assert.match(container.textContent, /9 cafés saved/);
   const trailBtn = container.querySelector('button[aria-label="Remove Solstice Coffee in saved trail"]');
   await click(trailBtn);
   assert.match(container.textContent, /8 cafés saved/);
 
-  // Inline search bar filters the Curated cafés section
   const searchInput = container.querySelector('input[type="search"]');
   const form = container.querySelector('form[role="search"]');
   const valueSetter = Object.getOwnPropertyDescriptor(browser.HTMLInputElement.prototype, "value").set;
@@ -175,33 +170,44 @@ test("LandingPage interactive controls: hero stack cycling, map pins, visit logg
   assert.match(container.textContent, /Showing 1 curated match for “Francisco”/);
 });
 
-test("UserShell shows LandingPage to logged-out visitors at / and redirects protected routes to /login", async () => {
-  const authValue = { user: null, loading: false };
-  const routes = h(
-    AuthContext,
-    { value: authValue },
+test("Root / shows LandingPage immediately even while auth is loading or signed in, while /home requires auth", async () => {
+  const buildRoutes = (authValue) =>
     h(
-      Routes,
-      null,
-      h(Route, { path: "/login", element: h("div", { "data-testid": "login" }, "Login Screen") }),
+      AuthContext,
+      { value: authValue },
       h(
-        Route,
-        { element: h(UserShell) },
-        h(Route, { path: "/", element: h("div", { "data-testid": "home" }, "Signed-in Home") }),
-        h(Route, { path: "/explore", element: h("div", { "data-testid": "explore" }, "Explore Screen") }),
+        Routes,
+        null,
+        h(Route, { path: "/", element: h(LandingPage) }),
+        h(Route, { path: "/login", element: h("div", { "data-testid": "login" }, "Login Screen") }),
+        h(Route, {
+          path: "/home",
+          element: h(RequireAuth, null, h("div", { "data-testid": "home" }, "Signed-in Home")),
+        }),
       ),
-    ),
-  );
+    );
 
-  await renderApp(routes, { initialEntries: ["/"] });
+  // Even while auth is still loading, / renders the landing page immediately without a spinner
+  await renderApp(buildRoutes({ user: undefined, loading: true }), { initialEntries: ["/"] });
   assert.match(container.textContent, /YOUR PERSONAL CAFÉ DIARY/);
-  assert.equal(container.querySelector('[data-testid="home"]'), null);
+  assert.ok(container.querySelector('a[href="/signup"]'));
 
   await act(async () => root.unmount());
   root = null;
   container.remove();
   container = null;
 
-  await renderApp(routes, { initialEntries: ["/explore"] });
+  // Signed-in users visiting / still see the landing page first, with a direct link to /home
+  await renderApp(buildRoutes({ user: { id: "u1", role: "user" }, loading: false }), { initialEntries: ["/"] });
+  assert.match(container.textContent, /YOUR PERSONAL CAFÉ DIARY/);
+  assert.ok(container.querySelector('a[href="/home"]'));
+
+  await act(async () => root.unmount());
+  root = null;
+  container.remove();
+  container = null;
+
+  // Logged-out visitors trying to access /home are redirected to /login
+  await renderApp(buildRoutes({ user: null, loading: false }), { initialEntries: ["/home"] });
   assert.equal(container.querySelector('[data-testid="login"]')?.textContent, "Login Screen");
 });

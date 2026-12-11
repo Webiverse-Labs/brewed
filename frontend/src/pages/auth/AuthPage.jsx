@@ -86,7 +86,7 @@ function AuthPage() {
       const user = isSignup ? await signup({ name, email, password, acceptedPolicies }) : await login(email, password);
       toast.success(isSignup ? "Welcome to Brewed!" : `Welcome back, ${user.name.split(" ")[0]}!`);
       //back to the page that sent them to log in, if any
-      navigate(state?.from?.pathname ?? "/", { replace: true });
+      navigate(state?.from?.pathname ?? "/home", { replace: true });
     } catch (err) {
       toast.error(errorMessage(err));
       setSubmitting(false);
@@ -96,7 +96,7 @@ function AuthPage() {
   const completeGoogle = async (credential, policyAccepted) => {
     const { user, isNew } = await loginWithGoogle(credential, { acceptedPolicies: policyAccepted });
     toast.success(isNew ? "Welcome to Brewed!" : `Welcome back, ${user.name.split(" ")[0]}!`);
-    navigate(state?.from?.pathname ?? "/", { replace: true });
+    navigate(state?.from?.pathname ?? "/home", { replace: true });
   };
 
   const handleGoogle = async (credential) => {

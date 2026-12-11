@@ -34,7 +34,7 @@ function SectionTiles({ title, description, query }) {
   return (
     <Page>
       <Link
-        to="/"
+        to="/home"
         className="inline-flex items-center gap-1 rounded-full text-sm text-secondary transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <ChevronLeft size={16} /> Home

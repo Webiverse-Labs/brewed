@@ -16,7 +16,7 @@ function LogSuccessPage() {
       <p className="mt-2 text-[15px] text-secondary">
         {published ? "Your review has been published." : "Your diary entry has been saved."}
       </p>
-      <Button to="/" shape="pill" className="mt-6">
+      <Button to="/home" shape="pill" className="mt-6">
         Back to Home
       </Button>
     </Page>
