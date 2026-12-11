@@ -1,10 +1,11 @@
 import { createBrowserRouter } from "react-router-dom";
 import RootLayout from "./components/layout/RootLayout.jsx";
 import AuthLayout from "./components/layout/AuthLayout.jsx";
-import UserLayout from "./components/layout/UserLayout.jsx";
 import AdminLayout from "./components/layout/AdminLayout.jsx";
 import GuestOnly from "./components/layout/GuestOnly.jsx";
 import RequireAuth from "./components/layout/RequireAuth.jsx";
+import UserShell from "./components/layout/UserShell.jsx";
+import LandingPage from "./pages/LandingPage.jsx";
 import AuthPage from "./pages/auth/AuthPage.jsx";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage.jsx";
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
+      { path: "/landing", element: <LandingPage /> },
       { path: "/privacy", element: <PolicyPage type="privacy" /> },
       { path: "/terms", element: <PolicyPage type="terms" /> },
       {
@@ -65,11 +67,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: (
-          <RequireAuth>
-            <UserLayout />
-          </RequireAuth>
-        ),
+        element: <UserShell />,
         children: [
           { path: "/", element: <HomePage /> },
           { path: "/explore", lazy: async () => ({ Component: (await import("./pages/user/ExplorePage.jsx")).default }) },
